@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ASTRO WOK // 3D Cyberpunk Anime Sky-Kitchen</title>
+    <meta
+      name="description"
+      content="A 3D cyberpunk anime rooftop sky-kitchen featuring a live wok chef, interactive glowing dishes with step-by-step recipe timers, real-time constellations, and your own dish uploader."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- Full-bleed 3D WebGL Canvas -->
+    <canvas id="astro-canvas" aria-label="Astro Wok 3D Sky-Kitchen"></canvas>
+
+    <!-- 3D-Projected Floating World Markers (Dishes & Constellations) -->
+    <div id="world-labels" class="world-labels" aria-hidden="false"></div>
+    <div id="star-labels" class="star-labels" aria-hidden="false"></div>
+
+    <!-- Anime Chef Callout Bubble -->
+    <div id="chef-bubble" class="chef-bubble" role="status" aria-live="polite"></div>
+
+    <!-- Top Cyberpunk HUD Bar -->
+    <header class="hud-top">
+      <div class="brand-lockup">
+        <div class="brand-badge">星鍋</div>
+        <div>
+          <h1 class="brand-title">ASTRO <span>WOK</span></h1>
+          <div class="brand-sub">ORBITAL SKY-KITCHEN · LIVE CONSTELLATIONS</div>
+        </div>
+      </div>
+
+      <div class="hud-top-actions">
+        <button id="wokTossBtn" class="hud-pill amber" title="Make the chef toss the wok flames!">
+          🔥 WOK TOSS
+        </button>
+        <button id="openUploadBtn" class="hud-pill primary" title="Upload a dish you cooked">
+          ＋ DROP A DISH
+        </button>
+        <button id="soundToggleBtn" class="hud-icon-btn" title="Toggle sound effects" aria-label="Toggle sound">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Right-Side Stargazer / Real-Time Sky Control Panel -->
+    <aside id="skyPanel" class="sky-panel">
+      <div class="sky-panel-head">
+        <div>
+          <div class="sky-kicker">REAL-TIME SKY DOME</div>
+          <div class="sky-clock" id="skyClock">--:--</div>
+        </div>
+        <button id="skyCollapseBtn" class="mini-btn" title="Collapse/expand stargazer controls">−</button>
+      </div>
+
+      <div class="sky-panel-body" id="skyPanelBody">
+        <div class="sky-stat-grid">
+          <div class="sky-stat">
+            <span>SIDEREAL (LST)</span>
+            <strong id="skyLst">00h 00m</strong>
+          </div>
+          <div class="sky-stat">
+            <span>VISIBLE</span>
+            <strong id="skyVisibleCount">0</strong>
+          </div>
+        </div>
+
+        <div class="sky-row">
+          <label for="observerSelect">SKY LOCATION</label>
+          <div class="sky-loc-wrap">
+            <select id="observerSelect"></select>
+            <button id="geoBtn" class="mini-btn" title="Use my real GPS sky">📍</button>
+          </div>
+        </div>
+
+        <div class="sky-row">
+          <div class="sky-row-label">
+            <label for="timeWarpSlider">TIME WARP</label>
+            <span id="timeWarpLabel">LIVE NOW</span>
+          </div>
+          <input id="timeWarpSlider" type="range" min="-720" max="720" step="5" value="0" />
+          <div class="warp-controls">
+            <button id="warpPlayBtn" class="mini-btn wide">▶ SPIN SKY</button>
+            <button id="warpResetBtn" class="mini-btn">NOW</button>
+          </div>
+        </div>
+
+        <div class="sky-toggles">
+          <label class="toggle-chip">
+            <input type="checkbox" id="toggleLines" checked />
+            <span>Constellation Lines</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="toggleStarLabels" checked />
+            <span>Star Labels</span>
+          </label>
+        </div>
+
+        <!-- Selected Constellation Lore Card -->
+        <div id="constellationCard" class="constellation-card hidden">
+          <div class="con-head">
+            <strong id="conName">Orion</strong>
+            <span id="conCoords">ALT 42° · SE</span>
+          </div>
+          <div class="con-sub" id="conSubtitle">The Celestial Hunter</div>
+          <p id="conLore"></p>
+          <div class="con-bright">Brightest: <span id="conBrightest"></span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom HUD: Camera Presets + Quick Dish Selector Dock -->
+    <footer class="hud-bottom">
+      <div class="camera-dock" role="group" aria-label="Camera views">
+        <button class="cam-btn active" data-cam="kitchen">🏮 KITCHEN</button>
+        <button class="cam-btn" data-cam="chef">👨‍🍳 CHEF WOK</button>
+        <button class="cam-btn" data-cam="dishes">🍜 DISHES</button>
+        <button class="cam-btn stargaze" data-cam="stargaze">✨ STARGAZE</button>
+      </div>
+
+      <div class="dish-dock" id="dishDock" aria-label="Available dishes"></div>
+
+      <div class="hud-hint">
+        <span>Drag to orbit · Scroll to zoom · Click any glowing dish or look up at the stars</span>
+      </div>
+    </footer>
+
+    <!-- Creative Pop-Up Recipe Modal -->
+    <div id="recipeModal" class="modal-root" aria-hidden="true"></div>
+
+    <!-- Dish Upload Studio Modal -->
+    <div id="uploadModal" class="modal-root" aria-hidden="true"></div>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
