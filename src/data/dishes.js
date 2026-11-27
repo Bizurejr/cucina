@@ -1,32 +1,31 @@
 /**
- * Astro Wok — Dish Data & Persistence Layer
+ * Cucina // Astro Wok — Dish Data & Persistence Layer
  *
- * Uses a clean DishStorageAdapter interface backed by localStorage today so
- * uploaded dishes persist immediately with zero account setup. To hook up a
- * remote backend (Supabase, Firebase, Cloudinary) later, replace the adapter
- * methods (`loadUserDishes`, `saveUserDish`, `removeUserDish`).
+ * Client-side localStorage adapter so every dish you cook persists immediately
+ * with zero login. Structured cleanly to swap in Supabase/Firebase/Cloudinary later.
  */
 
-const STORAGE_KEY = 'astro_wok_user_dishes_v1';
+const USER_DISHES_KEY = 'astro_wok_user_dishes_v1';
+const HIDDEN_STARTERS_KEY = 'astro_wok_hidden_starters_v1';
 
 export const STARTER_DISHES = [
   {
     id: 'neon-oxtail-ramen',
-    name: 'Neon Oxtail Ramen',
-    subtitle: 'Midnight Sky-Alley Braise · Chili Oil Swirl',
+    name: 'Midnight Oxtail Ramen',
+    subtitle: 'Slow-Braised Oxtail Broth · Chili Oil Swirl',
     image: './assets/dish-ramen.jpg',
-    accent: '#00f0ff',
-    vibe: 'Deep Soul / After-Hours',
+    accent: '#ffb85c',
+    vibe: 'Deep Soul · After-Hours',
     prepTime: '35 min active · 3.5 hr braise',
     servings: 4,
     heatLevel: 4,
-    tags: ['Oxtail', 'Ramen', 'Umami Bomb', 'Wok Char'],
+    tags: ['Oxtail', 'Ramen', 'Umami', 'Wok Char'],
     flavorProfile: { heat: 82, umami: 98, crunch: 54, soul: 100 },
     chefNote:
       'Char the scallions dry in a ripping-hot wok before building the tare — that smoky wok-hei cuts right through the collagen-rich oxtail broth.',
     ingredients: [
       '2.5 lbs meaty oxtail, patted bone-dry & seasoned generously',
-      '2 tbsp toasted sesame oil + 2 tbsp blazing Sichuan-scotch bonnet chili oil',
+      '2 tbsp toasted sesame oil + 2 tbsp Sichuan-scotch bonnet chili oil',
       '1 whole head garlic (halved crosswise) + 3-inch knob ginger, sliced',
       '3 star anise pods, 1 cinnamon stick, 6 whole allspice berries, 2 sprigs fresh thyme',
       '1/3 cup dark soy sauce + 2 tbsp shoyu + 2 tbsp Shaoxing wine + 1 tbsp brown sugar',
@@ -51,7 +50,7 @@ export const STARTER_DISHES = [
         instruction:
           'Deglaze with Shaoxing wine, then bloom star anise, allspice, thyme, dark soy, and brown sugar for 45 seconds. Pour in stock to submerge, drop to a lazy bubble, cover, and braise until oxtail meat trembles off the bone.',
         heat: 2,
-        heatLabel: 'Low Neon Simmer',
+        heatLabel: 'Low Simmer',
         timerSeconds: 1200,
         vibe: 'Slow collagen magic (full braise ~3 hrs)',
         tip: 'Skim the top once after 30 minutes, then leave a thin sheen of rich golden fat for silkiness.'
@@ -77,11 +76,11 @@ export const STARTER_DISHES = [
         tip: 'Warm your ramen bowls with a splash of hot noodle water first so the broth stays piping hot.'
       },
       {
-        title: 'Assemble & Swirl the Neon Chili Oil',
+        title: 'Assemble & Swirl the Chili Oil',
         instruction:
           'Ladle the glossy oxtail broth over the noodles, crown with tender braised oxtail chunks, charred scallions, halved jammy egg, crispy shallots, bamboo shoots, and tucked nori. Finish with a glowing ribbon of chili oil.',
         heat: 1,
-        heatLabel: 'Plate & Glow',
+        heatLabel: 'Plate & Serve',
         timerSeconds: 0,
         vibe: 'Serve immediately under the stars',
         tip: 'Give one final crack of black pepper and sesame seeds right at the counter.'
@@ -94,8 +93,8 @@ export const STARTER_DISHES = [
     name: 'Honey-Jerk Glazed Salmon',
     subtitle: 'Mango-Habanero Lacquer · Sweet Plantains & Coconut Rice',
     image: './assets/dish-salmon.jpg',
-    accent: '#ff9e00',
-    vibe: 'Island Cyber-Heat',
+    accent: '#ff9642',
+    vibe: 'Island Hearth Heat',
     prepTime: '30 min total',
     servings: 2,
     heatLevel: 3,
@@ -168,11 +167,11 @@ export const STARTER_DISHES = [
   },
   {
     id: 'astro-wings-mac',
-    name: 'Astro Crispy Wings & Cast-Iron Mac',
-    subtitle: 'Double-Fried Honey-Hot Garlic · Bubbling 4-Cheese Skillet',
+    name: 'Crispy Honey-Hot Wings & Cast-Iron Mac',
+    subtitle: 'Double-Fried Garlic Wings · Bubbling 4-Cheese Skillet',
     image: './assets/dish-wings.jpg',
-    accent: '#ff2a85',
-    vibe: 'Late-Night Neon Feast',
+    accent: '#f0c27b',
+    vibe: 'Late-Night Comfort',
     prepTime: '45 min total',
     servings: 3,
     heatLevel: 4,
@@ -245,10 +244,19 @@ export const STARTER_DISHES = [
   }
 ];
 
+function loadHiddenStarters() {
+  try {
+    const raw = localStorage.getItem(HIDDEN_STARTERS_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
 export const DishStore = {
   loadUserDishes() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(USER_DISHES_KEY);
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed : [];
@@ -259,26 +267,39 @@ export const DishStore = {
   },
 
   loadAll() {
-    return [...STARTER_DISHES, ...this.loadUserDishes()];
+    const hidden = loadHiddenStarters();
+    const starters = STARTER_DISHES.filter((d) => !hidden.has(d.id));
+    // Show user's own cooked dishes FIRST on the counter!
+    return [...this.loadUserDishes(), ...starters];
   },
 
   saveUserDish(dish) {
     const existing = this.loadUserDishes();
     const record = {
       ...dish,
-      id: dish.id || `user-dish-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: dish.id || `my-dish-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       isStarter: false,
       createdAt: new Date().toISOString()
     };
-    const next = [...existing, record];
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    const next = [record, ...existing];
+    localStorage.setItem(USER_DISHES_KEY, JSON.stringify(next));
     return record;
   },
 
-  removeUserDish(dishId) {
+  removeDish(dishId) {
+    const isStarter = STARTER_DISHES.some((d) => d.id === dishId);
+    if (isStarter) {
+      const hidden = loadHiddenStarters();
+      hidden.add(dishId);
+      localStorage.setItem(HIDDEN_STARTERS_KEY, JSON.stringify([...hidden]));
+      return;
+    }
     const existing = this.loadUserDishes();
     const next = existing.filter((d) => d.id !== dishId);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    return next;
+    localStorage.setItem(USER_DISHES_KEY, JSON.stringify(next));
+  },
+
+  restoreStarterDishes() {
+    localStorage.removeItem(HIDDEN_STARTERS_KEY);
   }
 };

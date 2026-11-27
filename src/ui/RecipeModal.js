@@ -193,7 +193,7 @@ export class RecipeModal {
 
         <section class="recipe-main-col">
           <header class="recipe-header">
-            <div class="recipe-kicker">ASTRO WOK // CULINARY DOSSIER ${d.isStarter ? '· SIGNATURE' : '· USER DROP'}</div>
+            <div class="recipe-kicker">CUCINA // ${d.isStarter ? 'HOUSE DISH' : 'MY COOKED DISH'}</div>
             <h2>${escapeHtml(d.name)}</h2>
             <p class="recipe-sub">${escapeHtml(d.subtitle || '')}</p>
             <div class="tag-row">${tagsHtml}</div>
@@ -201,16 +201,12 @@ export class RecipeModal {
 
           <div class="recipe-tabs">
             <button class="tab-btn ${this.mode === 'steps' ? 'active' : ''}" data-tab="steps">
-              ⚡ LIVE COOK MODE <span class="tab-count">${steps.length}</span>
+              🔥 Cook Steps <span class="tab-count">${steps.length}</span>
             </button>
             <button class="tab-btn ${this.mode === 'ingredients' ? 'active' : ''}" data-tab="ingredients">
-              🥢 MISE EN PLACE <span class="tab-count">${this.checkedIngredients.size}/${(d.ingredients || []).length}</span>
+              🥢 Ingredients <span class="tab-count">${this.checkedIngredients.size}/${(d.ingredients || []).length}</span>
             </button>
-            ${
-              !d.isStarter
-                ? `<button class="tab-btn danger-tab" data-delete-dish="${escapeHtml(d.id)}">🗑 REMOVE</button>`
-                : ''
-            }
+            <button class="tab-btn danger-tab" data-delete-dish="${escapeHtml(d.id)}">Remove</button>
           </div>
 
           ${
@@ -226,12 +222,12 @@ export class RecipeModal {
               : this.plated
               ? `
               <div class="plated-banner">
-                <div class="plated-glow">✨ ORDER UP // DISH PLATED ✨</div>
-                <h3>${escapeHtml(d.name)} is ready for the rooftop counter!</h3>
-                <p>Grab a barstool under the constellations or toss another dish on the burner.</p>
+                <div class="plated-glow">✨ ORDER UP · PLATED WARM ✨</div>
+                <h3>${escapeHtml(d.name)} is ready on the kitchen counter.</h3>
+                <p>Grab a seat by the warm glow, or step outside and watch the stars.</p>
                 <div class="plated-actions">
-                  <button class="cyber-btn" data-restart-steps>COOK AGAIN</button>
-                  <button class="cyber-btn primary" data-close-modal>BACK TO SKY-KITCHEN</button>
+                  <button class="cyber-btn" data-restart-steps>Cook Again</button>
+                  <button class="cyber-btn primary" data-close-modal>Back to Kitchen</button>
                 </div>
               </div>`
               : `

@@ -1,11 +1,11 @@
 import { soundFX } from './sound.js';
 
 const ACCENT_CHOICES = [
-  { hex: '#00f0ff', name: 'Cyber Cyan' },
-  { hex: '#ff9e00', name: 'Wok Amber' },
-  { hex: '#ff2a85', name: 'Neon Magenta' },
-  { hex: '#b6ff2e', name: 'Acid Lime' },
-  { hex: '#a855f7', name: 'Astro Violet' }
+  { hex: '#ffb85c', name: 'Warm Amber' },
+  { hex: '#ff7e29', name: 'Wok Ember' },
+  { hex: '#9cdbff', name: 'Starlight Blue' },
+  { hex: '#d4a373', name: 'Cedar Gold' },
+  { hex: '#f48fb1', name: 'Midnight Rose' }
 ];
 
 /**
@@ -89,7 +89,7 @@ export class UploadModal {
     this.onPublish = onPublish;
     this.isOpen = false;
     this.imageDataUrl = null;
-    this.accent = '#00f0ff';
+    this.accent = '#ffb85c';
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.isOpen) this.close();
@@ -99,7 +99,7 @@ export class UploadModal {
   open() {
     this.isOpen = true;
     this.imageDataUrl = null;
-    this.accent = '#00f0ff';
+    this.accent = '#ffb85c';
     this.rootEl.classList.add('open');
     this.rootEl.setAttribute('aria-hidden', 'false');
     this.render();
@@ -124,9 +124,9 @@ export class UploadModal {
         <button class="modal-close-btn" data-close-upload aria-label="Close uploader">✕</button>
 
         <header class="upload-header">
-          <div class="recipe-kicker">ASTRO WOK // SKY-KITCHEN DROP STUDIO</div>
-          <h2>Drop Your Dish Into Orbit</h2>
-          <p>Upload a dish you cooked — it spawns immediately as an interactive 3D holo-station on the counter (saved locally in your browser).</p>
+          <div class="recipe-kicker">CUCINA // MY KITCHEN ARCHIVE</div>
+          <h2>Add a Dish You Cooked</h2>
+          <p>Upload a photo and recipe from your own cooking — it will be plated warm right on the counter inside the kitchen (saved locally in your browser).</p>
         </header>
 
         <form class="upload-form" id="dishUploadForm">
@@ -194,10 +194,10 @@ export class UploadModal {
           </div>
 
           <div class="upload-footer">
-            <button type="button" class="cyber-btn" id="fillDemoDishBtn">⚡ FILL EXAMPLE</button>
+            <button type="button" class="cyber-btn" id="fillDemoDishBtn">Fill Example</button>
             <div class="upload-footer-right">
-              <button type="button" class="cyber-btn" data-close-upload>CANCEL</button>
-              <button type="submit" class="cyber-btn primary">🚀 LAUNCH TO SKY-KITCHEN</button>
+              <button type="button" class="cyber-btn" data-close-upload>Cancel</button>
+              <button type="submit" class="cyber-btn primary">✨ Plate in Kitchen</button>
             </div>
           </div>
         </form>

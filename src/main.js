@@ -10,35 +10,44 @@ import { UploadModal } from './ui/UploadModal.js';
 import { soundFX } from './ui/sound.js';
 
 const CHEF_CALLOUTS = [
-  '🔥 WOK HEI ONLINE! Watch the sparks fly!',
-  '🍜 Oxtail broth’s been simmering since Orion rose!',
-  '✨ Look up — real stars overhead while we cook!',
-  '🌶️ Honey-jerk glaze just hit peak caramelization!',
-  '⚡ Drop your own dish on the counter anytime!',
-  '🥢 High heat, quick wrists, zero boring recipes!'
+  '🔥 Step in out of the cold — the wok is hot.',
+  '🍜 Every plate on the counter is one of your dishes.',
+  '✨ Step back outside anytime to watch the real stars.',
+  '🌶️ Fresh batch just hit the stoneware — click any plate.',
+  '🥢 Add a dish you cooked and I’ll plate it right here.'
 ];
 
-const CAMERA_PRESETS = {
-  kitchen: {
-    pos: new THREE.Vector3(0.35, 3.8, 9.0),
-    target: new THREE.Vector3(0, 2.45, -0.4)
+const ZONE_LABELS = {
+  outside: 'OUTSIDE · MIDDLE OF NOWHERE',
+  inside: 'INSIDE THE KITCHEN · BY THE WOK',
+  dishes: 'INSIDE · MY DISHES COUNTER',
+  stargaze: 'OUTSIDE · UNDER THE REAL STARS'
+};
+
+const CAMERA_ZONES = {
+  // 1. Standing out in the dark quiet plain, gazing at the lone warm glowing kitchen under the Milky Way
+  outside: {
+    pos: new THREE.Vector3(-3.4, 2.35, 13.6),
+    target: new THREE.Vector3(0.35, 2.05, 0.2)
   },
-  chef: {
-    pos: new THREE.Vector3(-0.35, 3.25, 4.1),
-    target: new THREE.Vector3(0.05, 2.6, -0.9)
+  // 2. Stepped through the open doorway right inside the warm glowing kitchen!
+  inside: {
+    pos: new THREE.Vector3(-1.05, 1.95, 2.55),
+    target: new THREE.Vector3(0.25, 1.65, -1.15)
   },
+  // 3. Intimate counter view of all the dishes plated & steaming inside
   dishes: {
-    pos: new THREE.Vector3(0.0, 2.75, 5.7),
-    target: new THREE.Vector3(0.0, 2.0, 0.65)
+    pos: new THREE.Vector3(0.35, 2.28, 2.52),
+    target: new THREE.Vector3(0.35, 1.46, 0.62)
   },
+  // 4. Walked outside down the stepping stones away from the kitchen light, looking up at the real starry sky
   stargaze: {
-    // Rooftop gaze angled ~44 deg up into the real-time constellation dome (8 units away, well inside OrbitControls range)
-    pos: new THREE.Vector3(0.0, 2.0, 4.2),
-    target: new THREE.Vector3(0.0, 7.6, -1.6)
+    pos: new THREE.Vector3(-5.8, 1.6, 14.3),
+    target: new THREE.Vector3(-2.4, 7.5, 8.6)
   }
 };
 
-// --- Initialize Three.js Renderer, Scene & Camera ---
+// --- Initialize Three.js ---
 const canvas = document.getElementById('astro-canvas');
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -48,32 +57,34 @@ const renderer = new THREE.WebGLRenderer({
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMappingExposure = 1.06;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x070a1a, 0.0052);
+// Deep pure starlit night distance fade — no city glow
+scene.fog = new THREE.FogExp2(0x03050d, 0.0082);
 
-const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 320);
-camera.position.copy(CAMERA_PRESETS.kitchen.pos);
+const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 360);
+camera.position.copy(CAMERA_ZONES.outside.pos);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.065;
-controls.minDistance = 2.4;
-controls.maxDistance = 17.5;
-controls.maxPolarAngle = Math.PI * 0.94; // Allows tilting smoothly UP to near-zenith!
+controls.dampingFactor = 0.06;
+controls.minDistance = 0.8;
+controls.maxDistance = 26;
+controls.maxPolarAngle = Math.PI * 0.95; // Allows looking straight up to the zenith!
 controls.minPolarAngle = 0.08;
-controls.target.copy(CAMERA_PRESETS.kitchen.target);
+controls.target.copy(CAMERA_ZONES.outside.target);
 
-// --- Build Worlds ---
+// --- Build Sky & World ---
 const skyDome = new SkyDome(scene);
 const kitchen = new KitchenWorld(scene);
 
-// --- Camera Transition Tween State ---
+// --- Smooth Zone Transitions & Free-Roam WASD Walking ---
 let camTween = null;
-let activePreset = 'kitchen';
+let activeZone = 'outside';
+const keysDown = new Set();
 
-function moveCameraTo(pos, target, duration = 1.05) {
+function moveCameraTo(pos, target, duration = 1.35) {
   camTween = {
     startPos: camera.position.clone(),
     startTarget: controls.target.clone(),
@@ -84,33 +95,49 @@ function moveCameraTo(pos, target, duration = 1.05) {
   };
 }
 
-function setCameraPreset(name) {
-  const preset = CAMERA_PRESETS[name];
-  if (!preset) return;
-  activePreset = name;
-  moveCameraTo(preset.pos, preset.target, name === 'stargaze' ? 1.25 : 0.95);
+const skyPanelEl = document.getElementById('skyPanel');
+const dishDockEl = document.getElementById('dishDock');
+const zoneIndicatorEl = document.getElementById('zoneIndicator');
 
-  document.querySelectorAll('.cam-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.cam === name);
+function goToZone(zoneName) {
+  const z = CAMERA_ZONES[zoneName];
+  if (!z) return;
+  activeZone = zoneName;
+  moveCameraTo(z.pos, z.target, zoneName === 'stargaze' || zoneName === 'outside' ? 1.45 : 1.2);
+
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.cam === zoneName);
   });
 
-  const skyPanel = document.getElementById('skyPanel');
-  skyPanel.classList.toggle('stargaze-active', name === 'stargaze');
-  if (name === 'stargaze') {
-    skyPanel.classList.remove('collapsed');
-    document.getElementById('skyCollapseBtn').textContent = '−';
+  zoneIndicatorEl.textContent = ZONE_LABELS[zoneName] || 'CUCINA';
+
+  // Keep UI whisper-clean: only show Stargazer drawer when looking at stars, and dish tray when browsing My Dishes
+  if (zoneName === 'stargaze') {
+    skyPanelEl.classList.remove('hidden-drawer');
+    skyDome.setLineIntensity(true);
     soundFX.playStarChime();
   } else {
+    skyPanelEl.classList.add('hidden-drawer');
+    skyDome.setLineIntensity(false);
     soundFX.playClick();
   }
+
+  dishDockEl.classList.toggle('collapsed', zoneName !== 'dishes');
 }
 
 controls.addEventListener('start', () => {
-  // User grabbed the camera — cancel active tween so dragging feels instant
   camTween = null;
 });
 
-// --- Toast & Chef Bubble Helpers ---
+window.addEventListener('keydown', (e) => {
+  // Don't hijack typing inside inputs/textareas
+  const tag = document.activeElement?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  keysDown.add(e.key.toLowerCase());
+});
+window.addEventListener('keyup', (e) => keysDown.delete(e.key.toLowerCase()));
+
+// --- Toast & Chef Speech ---
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
 function showToast(msg) {
@@ -131,10 +158,10 @@ function triggerChefSpeak(customText) {
   chefBubbleTimer = setTimeout(() => chefBubbleEl.classList.remove('visible'), 3600);
 }
 
-// --- Dish State, Floating 3D Labels & Bottom Dish Dock ---
+// --- Dish State, World Tags & Dish Tray ---
 let dishes = DishStore.loadAll();
 const worldLabelsEl = document.getElementById('world-labels');
-const dishDockEl = document.getElementById('dishDock');
+const dishCountBadge = document.getElementById('dishCountBadge');
 let dishTagEls = new Map();
 
 function openDishById(dishId) {
@@ -142,48 +169,46 @@ function openDishById(dishId) {
   if (!dish) return;
   soundFX.playClick();
 
-  // Gently frame the selected dish pedestal in 3D before opening modal
   const station = kitchen.getDishStationById(dishId);
   if (station) {
     const p = station.group.position;
-    const focusTarget = new THREE.Vector3(p.x, p.y + 1.0, p.z);
-    const focusPos = new THREE.Vector3(p.x * 0.72, p.y + 1.45, p.z + 3.4);
-    moveCameraTo(focusPos, focusTarget, 0.75);
+    const focusTarget = new THREE.Vector3(p.x, p.y + 0.34, p.z);
+    // Approach smoothly from inside the room side
+    const offset = p.x > 3.0 ? new THREE.Vector3(-1.4, 0.65, 0.25) : new THREE.Vector3(0, 0.68, 1.45);
+    moveCameraTo(p.clone().add(offset), focusTarget, 0.85);
   }
   recipeModal.open(dish);
 }
 
 function syncDishesUI() {
   kitchen.setDishes(dishes);
+  dishCountBadge.textContent = String(dishes.length);
 
-  // Rebuild floating 3D dish labels
   worldLabelsEl.innerHTML = '';
   dishTagEls = new Map();
   dishes.forEach((dish) => {
     const btn = document.createElement('button');
     btn.className = 'dish-world-tag';
-    btn.style.setProperty('--tag-accent', dish.accent || '#00f0ff');
+    btn.style.setProperty('--tag-accent', dish.accent || '#ffb85c');
     btn.innerHTML = `
       <span class="tag-dot"></span>
       <span>${dish.name}</span>
-      <span class="tag-cta">COOK →</span>
+      <span class="tag-cta">OPEN →</span>
     `;
     btn.addEventListener('click', () => openDishById(dish.id));
     worldLabelsEl.appendChild(btn);
     dishTagEls.set(dish.id, btn);
   });
 
-  // Rebuild bottom quick-select dish dock
   dishDockEl.innerHTML = '';
   dishes.forEach((dish) => {
     const chip = document.createElement('button');
     chip.className = 'dish-chip';
-    chip.style.setProperty('--chip-accent', dish.accent || '#00f0ff');
     chip.innerHTML = `
       <img src="${dish.image}" alt="${dish.name}" />
-      <span class="dish-chip-info">
+      <span>
         <span class="dish-chip-name">${dish.name}</span>
-        <span class="dish-chip-meta">${'🔥'.repeat(dish.heatLevel || 3)} · ${dish.steps?.length || 1} steps</span>
+        <span class="dish-chip-meta">${dish.isStarter ? 'House Dish' : 'My Dish'} · ${dish.steps?.length || 1} steps</span>
       </span>
     `;
     chip.addEventListener('click', () => openDishById(dish.id));
@@ -195,10 +220,10 @@ function syncDishesUI() {
 const recipeModal = new RecipeModal(document.getElementById('recipeModal'), {
   onClose: () => {},
   onDeleteDish: (dishId) => {
-    DishStore.removeUserDish(dishId);
+    DishStore.removeDish(dishId);
     dishes = DishStore.loadAll();
     syncDishesUI();
-    showToast('Dish removed from the Sky-Kitchen.');
+    showToast('Dish cleared from the counter.');
   }
 });
 
@@ -208,13 +233,13 @@ const uploadModal = new UploadModal(document.getElementById('uploadModal'), {
     dishes = DishStore.loadAll();
     syncDishesUI();
     kitchen.triggerWokToss();
-    setCameraPreset('dishes');
-    triggerChefSpeak(`🚀 "${saved.name}" just touched down on the counter!`);
-    showToast(`✨ "${saved.name}" is now live in the 3D Sky-Kitchen!`);
+    goToZone('dishes');
+    triggerChefSpeak(`✨ "${saved.name}" is plated warm on the counter!`);
+    showToast(`Plated "${saved.name}" inside your kitchen.`);
   }
 });
 
-// --- Stargazer & Real-Time Constellation HUD ---
+// --- Real-Time Stargazer HUD ---
 const observerSelect = document.getElementById('observerSelect');
 const skyClockEl = document.getElementById('skyClock');
 const skyLstEl = document.getElementById('skyLst');
@@ -258,12 +283,11 @@ function selectConstellation(con) {
   document.getElementById('conBrightest').textContent = con.brightest;
   conCard.classList.remove('hidden');
 
-  // Gently aim camera toward that constellation if we're in Stargaze mode
-  if (activePreset === 'stargaze') {
-    const origin = new THREE.Vector3(0, 2.0, 4.2);
+  if (activeZone === 'stargaze') {
+    const origin = CAMERA_ZONES.stargaze.pos.clone();
     const dir = con.worldPos.clone().normalize();
-    const target = origin.clone().addScaledVector(dir, 8.0);
-    moveCameraTo(origin, target, 0.9);
+    const target = origin.clone().addScaledVector(dir, 8.5);
+    moveCameraTo(origin, target, 0.95);
   }
 }
 
@@ -276,7 +300,7 @@ function refreshAstronomyUI() {
     hour12: true
   });
   skyLstEl.textContent = formatLST(lstDeg);
-  skyVisibleCountEl.textContent = `${visibleCount} overhead`;
+  skyVisibleCountEl.textContent = `${visibleCount} visible`;
 
   const mins = Math.round(skyDome.timeOffsetMinutes);
   if (Math.abs(mins) < 2) {
@@ -289,7 +313,6 @@ function refreshAstronomyUI() {
     timeWarpLabel.textContent = `${sign}${h}h ${String(m).padStart(2, '0')}m`;
   }
 
-  // Rebuild star label buttons to match currently visible constellations
   const visibleIds = new Set(skyDome.constellationMeta.map((c) => c.id));
   starLabelEls.forEach((el, id) => {
     if (!visibleIds.has(id)) {
@@ -309,7 +332,6 @@ function refreshAstronomyUI() {
       starLabelEls.set(con.id, el);
     }
     el.classList.toggle('active', selectedConstellationId === con.id);
-    // Keep selected constellation card coordinates fresh
     if (selectedConstellationId === con.id) {
       document.getElementById('conCoords').textContent = `ALT ${con.altDeg}° · ${con.compass} (${con.azDeg}°)`;
     }
@@ -322,7 +344,7 @@ observerSelect.addEventListener('change', () => {
   soundFX.playClick();
   skyDome.setObserver(preset.lat, preset.lon);
   refreshAstronomyUI();
-  showToast(`🌌 Sky locked to ${preset.label} (${preset.lat.toFixed(1)}°, ${preset.lon.toFixed(1)}°)`);
+  showToast(`Sky tuned to ${preset.label}`);
 });
 
 document.getElementById('geoBtn').addEventListener('click', () => {
@@ -330,18 +352,15 @@ document.getElementById('geoBtn').addEventListener('click', () => {
     showToast('Geolocation not supported in this browser.');
     return;
   }
-  showToast('Locating your night sky...');
+  showToast('Finding your real night sky...');
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      const { latitude, longitude } = pos.coords;
-      skyDome.setObserver(latitude, longitude);
+      skyDome.setObserver(pos.coords.latitude, pos.coords.longitude);
       refreshAstronomyUI();
       soundFX.playStarChime();
-      showToast(`✨ Synced to your live sky (${latitude.toFixed(2)}°, ${longitude.toFixed(2)}°)`);
+      showToast(`Synced to your live sky (${pos.coords.latitude.toFixed(1)}°, ${pos.coords.longitude.toFixed(1)}°)`);
     },
-    () => {
-      showToast('Location permission declined — pick any city preset!');
-    },
+    () => showToast('Location declined — pick any city preset.'),
     { timeout: 6000 }
   );
 });
@@ -354,14 +373,14 @@ timeWarpSlider.addEventListener('input', () => {
 warpPlayBtn.addEventListener('click', () => {
   soundFX.playClick();
   isWarpingSky = !isWarpingSky;
-  warpPlayBtn.textContent = isWarpingSky ? '⏸ PAUSE SKY' : '▶ SPIN SKY';
+  warpPlayBtn.textContent = isWarpingSky ? '⏸ PAUSE SKY' : '▶ DRIFT SKY';
   warpPlayBtn.classList.toggle('active', isWarpingSky);
 });
 
 warpResetBtn.addEventListener('click', () => {
   soundFX.playClick();
   isWarpingSky = false;
-  warpPlayBtn.textContent = '▶ SPIN SKY';
+  warpPlayBtn.textContent = '▶ DRIFT SKY';
   warpPlayBtn.classList.remove('active');
   skyDome.timeOffsetMinutes = 0;
   timeWarpSlider.value = '0';
@@ -379,22 +398,22 @@ toggleStarLabels.addEventListener('change', () => {
   starLabelsEl.style.display = showStarLabels ? 'block' : 'none';
 });
 
-document.getElementById('skyCollapseBtn').addEventListener('click', () => {
-  const panel = document.getElementById('skyPanel');
-  const collapsed = panel.classList.toggle('collapsed');
-  document.getElementById('skyCollapseBtn').textContent = collapsed ? '+' : '−';
+document.getElementById('skyToggleBtn').addEventListener('click', () => {
+  soundFX.playClick();
+  skyPanelEl.classList.toggle('hidden-drawer');
 });
 
-// --- Top & Bottom HUD Controls ---
-document.querySelectorAll('.cam-btn').forEach((btn) => {
-  btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+document.getElementById('skyCloseBtn').addEventListener('click', () => {
+  soundFX.playClick();
+  skyPanelEl.classList.add('hidden-drawer');
 });
 
-document.getElementById('wokTossBtn').addEventListener('click', () => {
-  soundFX.playWokToss();
-  kitchen.triggerWokToss();
-  triggerChefSpeak();
+// --- Top & Bottom Navigation Events ---
+document.querySelectorAll('.nav-btn').forEach((btn) => {
+  btn.addEventListener('click', () => goToZone(btn.dataset.cam));
 });
+
+document.getElementById('brandHomeBtn').addEventListener('click', () => goToZone('outside'));
 
 document.getElementById('openUploadBtn').addEventListener('click', () => {
   soundFX.playClick();
@@ -403,12 +422,12 @@ document.getElementById('openUploadBtn').addEventListener('click', () => {
 
 const soundBtn = document.getElementById('soundToggleBtn');
 soundBtn.addEventListener('click', () => {
-  const muted = soundFX.toggleMute();
-  soundBtn.textContent = muted ? '🔇' : '🔊';
-  showToast(muted ? 'Sound muted' : 'Sound effects enabled');
+  const on = soundFX.toggle();
+  soundBtn.textContent = on ? '🔊' : '🔇';
+  showToast(on ? 'Ambient night wind & kitchen sizzle on' : 'Sound muted');
 });
 
-// --- 3D Raycasting for Clicking & Hovering Dishes + Chef ---
+// --- 3D Raycasting for Clicking Plates & Chef ---
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
 let hoveredDishId = null;
@@ -438,7 +457,6 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 
 canvas.addEventListener('pointerup', (e) => {
-  // Distinguish clean click from orbit drag
   const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
   if (dist > 6) return;
 
@@ -457,9 +475,18 @@ canvas.addEventListener('pointerup', (e) => {
   }
 });
 
-// --- Project 3D Positions to Screen Space for Crisp Labels ---
-const tmpVec = new THREE.Vector3();
+// --- Helper: Is camera currently inside the kitchen pavilion? ---
+function getCameraInsideFactor() {
+  const p = camera.position;
+  // Kitchen interior spans x: [-4.6, 4.6], z: [-3.1, 3.3]
+  const dx = Math.max(0, Math.abs(p.x) - 4.4);
+  const dz = Math.max(0, Math.abs(p.z - 0.1) - 3.3);
+  const distOut = Math.hypot(dx, dz);
+  return 1 - THREE.MathUtils.smoothstep(distOut, 0, 5.5);
+}
 
+// --- Project 3D Positions to Screen Space ---
+const tmpVec = new THREE.Vector3();
 function projectToScreen(worldPos) {
   tmpVec.copy(worldPos).project(camera);
   const visible = tmpVec.z >= -1 && tmpVec.z <= 1;
@@ -470,26 +497,27 @@ function projectToScreen(worldPos) {
   };
 }
 
-function updateProjectedOverlays() {
+function updateProjectedOverlays(insideFactor) {
   const modalOpen =
     document.getElementById('recipeModal').classList.contains('open') ||
     document.getElementById('uploadModal').classList.contains('open');
 
-  // 1. Floating Dish Tags
+  // 1. Dish world tags ONLY appear when inside the kitchen (or hovering a plate!) — keeps outside pure & uncluttered
   kitchen.dishStations.forEach((st) => {
     const el = dishTagEls.get(st.dish.id);
     if (!el) return;
-    if (modalOpen || activePreset === 'stargaze') {
+    const isHovered = hoveredDishId === st.dish.id;
+    if (modalOpen || (insideFactor < 0.45 && !isHovered)) {
       el.style.display = 'none';
       return;
     }
     const anchor = new THREE.Vector3(
       st.group.position.x,
-      st.group.position.y + st.cardHolder.position.y + 0.72,
+      st.group.position.y + 0.78,
       st.group.position.z
     );
     const pt = projectToScreen(anchor);
-    if (pt.visible && pt.x > -40 && pt.x < window.innerWidth + 40 && pt.y > 50 && pt.y < window.innerHeight - 90) {
+    if (pt.visible && pt.x > 20 && pt.x < window.innerWidth - 20 && pt.y > 54 && pt.y < window.innerHeight - 100) {
       el.style.display = 'flex';
       el.style.left = `${pt.x}px`;
       el.style.top = `${pt.y}px`;
@@ -498,35 +526,37 @@ function updateProjectedOverlays() {
     }
   });
 
-  // 2. Chef Callout Bubble Anchor (above chef's head)
+  // 2. Chef callout bubble
   const chefHead = new THREE.Vector3(
-    kitchen.chefGroup.position.x + 0.15,
-    kitchen.chefGroup.position.y + 4.45,
+    kitchen.chefGroup.position.x,
+    kitchen.chefGroup.position.y + 2.55,
     kitchen.chefGroup.position.z
   );
   const chefPt = projectToScreen(chefHead);
   if (chefPt.visible) {
-    chefBubbleEl.style.left = `${Math.max(150, Math.min(window.innerWidth - 150, chefPt.x))}px`;
-    chefBubbleEl.style.top = `${Math.max(110, chefPt.y)}px`;
+    chefBubbleEl.style.left = `${Math.max(140, Math.min(window.innerWidth - 140, chefPt.x))}px`;
+    chefBubbleEl.style.top = `${Math.max(96, chefPt.y)}px`;
   }
 
-  // 3. Constellation Labels
-  if (showStarLabels && !modalOpen) {
-    skyDome.constellationMeta.forEach((con) => {
-      const el = starLabelEls.get(con.id);
-      if (!el) return;
-      const pt = projectToScreen(con.worldPos);
-      // Keep constellation labels strictly in the upper sky portion so they don't clutter kitchen counter
-      const yLimit = activePreset === 'stargaze' ? window.innerHeight - 110 : window.innerHeight * 0.44;
-      if (pt.visible && pt.x > 40 && pt.x < window.innerWidth - 40 && pt.y > 76 && pt.y < yLimit) {
-        el.style.display = 'block';
-        el.style.left = `${pt.x}px`;
-        el.style.top = `${pt.y}px`;
-      } else {
-        el.style.display = 'none';
-      }
-    });
-  }
+  // 3. Constellation names ONLY appear when outside (and looking at the sky)
+  const showOutsideStars = showStarLabels && !modalOpen && insideFactor < 0.35;
+  skyDome.constellationMeta.forEach((con) => {
+    const el = starLabelEls.get(con.id);
+    if (!el) return;
+    if (!showOutsideStars) {
+      el.style.display = 'none';
+      return;
+    }
+    const pt = projectToScreen(con.worldPos);
+    const yLimit = activeZone === 'stargaze' ? window.innerHeight - 100 : window.innerHeight * 0.42;
+    if (pt.visible && pt.x > 40 && pt.x < window.innerWidth - 40 && pt.y > 68 && pt.y < yLimit) {
+      el.style.display = 'block';
+      el.style.left = `${pt.x}px`;
+      el.style.top = `${pt.y}px`;
+    } else {
+      el.style.display = 'none';
+    }
+  });
 }
 
 // --- Resize Handler ---
@@ -538,40 +568,65 @@ window.addEventListener('resize', () => {
   skyDome.catStarsMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
 });
 
-// --- Boot Initial State ---
+// --- Boot ---
 syncDishesUI();
 refreshAstronomyUI();
 
-// Welcome chef callout shortly after launch
-setTimeout(() => {
-  triggerChefSpeak('🔥 Welcome to ASTRO WOK! Click any dish or hit STARGAZE!');
-}, 900);
-
-// --- Main Animation Loop ---
+// --- Main Loop ---
 const clock = new THREE.Clock();
 let astroTickAccum = 0;
+const forward = new THREE.Vector3();
+const right = new THREE.Vector3();
+const moveVec = new THREE.Vector3();
 
 function animate() {
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.elapsedTime;
 
-  // Smooth camera preset transitions
+  // Smooth zone camera glide
   if (camTween) {
     camTween.t += delta / camTween.duration;
     const raw = Math.min(1, camTween.t);
-    // Cubic ease-in-out
     const ease = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
     camera.position.lerpVectors(camTween.startPos, camTween.endPos, ease);
     controls.target.lerpVectors(camTween.startTarget, camTween.endTarget, ease);
     if (raw >= 1) camTween = null;
   }
 
+  // Free-roam WASD / Arrow walking across the dark plain and right inside the kitchen!
+  if (keysDown.size > 0) {
+    const speed = 5.2 * delta;
+    camera.getWorldDirection(forward);
+    forward.y = 0;
+    if (forward.lengthSq() > 0.0001) forward.normalize();
+    right.crossVectors(forward, camera.up).normalize();
+    moveVec.set(0, 0, 0);
+
+    if (keysDown.has('w') || keysDown.has('arrowup')) moveVec.add(forward);
+    if (keysDown.has('s') || keysDown.has('arrowdown')) moveVec.sub(forward);
+    if (keysDown.has('d') || keysDown.has('arrowright')) moveVec.add(right);
+    if (keysDown.has('a') || keysDown.has('arrowleft')) moveVec.sub(right);
+
+    if (moveVec.lengthSq() > 0) {
+      camTween = null;
+      moveVec.normalize().multiplyScalar(speed);
+      camera.position.add(moveVec);
+      controls.target.add(moveVec);
+      // Keep player comfortably grounded above terrain
+      camera.position.y = Math.max(1.3, Math.min(10, camera.position.y));
+    }
+  }
+
   controls.update();
 
-  // Continuous real-time sky rotation when Time Warp Play is active (or every 15s in live mode)
+  // Crossfade ambient audio between outside night breeze & inside kitchen sizzle
+  const insideFactor = getCameraInsideFactor();
+  soundFX.setInsideBlend(insideFactor);
+
+  // Real-time sky rotation
   if (isWarpingSky) {
-    skyDome.timeOffsetMinutes += delta * 45; // 45 sky-minutes per second
+    skyDome.timeOffsetMinutes += delta * 45;
     if (skyDome.timeOffsetMinutes > 720) skyDome.timeOffsetMinutes = -720;
     timeWarpSlider.value = String(Math.round(skyDome.timeOffsetMinutes));
     refreshAstronomyUI();
@@ -584,8 +639,8 @@ function animate() {
   }
 
   skyDome.update(elapsed, delta);
-  kitchen.update(elapsed, delta, camera, hoveredDishId);
-  updateProjectedOverlays();
+  kitchen.update(elapsed, delta, hoveredDishId);
+  updateProjectedOverlays(insideFactor);
 
   renderer.render(scene, camera);
 }
