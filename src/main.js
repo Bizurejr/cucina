@@ -10,18 +10,23 @@ import { UploadModal } from './ui/UploadModal.js';
 import { soundFX } from './ui/sound.js';
 
 const CHEF_CALLOUTS = [
-  '🔥 Step in out of the cold — the wok is hot.',
-  '🍜 Every plate on the counter is one of your dishes.',
-  '✨ Step back outside anytime to watch the real stars.',
-  '🌶️ Fresh batch just hit the stoneware — click any plate.',
-  '🥢 Add a dish you cooked and I’ll plate it right here.'
+  'Come in. The wok is hot.',
+  'Everything on the counter is something you cooked.',
+  'Clear night. Go out and look up when you are done.',
+  'Pick a plate. I will walk you through it.',
+  'Add a dish and it goes on the counter.'
 ];
 
+const SOUND_OFF_ICON =
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>';
+const SOUND_ON_ICON =
+  '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+
 const ZONE_LABELS = {
-  outside: 'OUTSIDE · MIDDLE OF NOWHERE',
-  inside: 'INSIDE THE KITCHEN · BY THE WOK',
-  dishes: 'INSIDE · MY DISHES COUNTER',
-  stargaze: 'OUTSIDE · UNDER THE REAL STARS'
+  outside: 'Outside',
+  inside: 'The kitchen',
+  dishes: 'The counter',
+  stargaze: 'The night sky'
 };
 
 const CAMERA_ZONES = {
@@ -64,7 +69,7 @@ const scene = new THREE.Scene();
 scene.fog = new THREE.FogExp2(0x03050d, 0.0082);
 
 const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 360);
-camera.position.copy(CAMERA_ZONES.outside.pos);
+camera.position.set(-6.5, 3.4, 27);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
@@ -109,7 +114,7 @@ function goToZone(zoneName) {
     btn.classList.toggle('active', btn.dataset.cam === zoneName);
   });
 
-  zoneIndicatorEl.textContent = ZONE_LABELS[zoneName] || 'CUCINA';
+  zoneIndicatorEl.textContent = ZONE_LABELS[zoneName] || '';
 
   // Keep UI whisper-clean: only show Stargazer drawer when looking at stars, and dish tray when browsing My Dishes
   if (zoneName === 'stargaze') {
@@ -193,7 +198,7 @@ function syncDishesUI() {
     btn.innerHTML = `
       <span class="tag-dot"></span>
       <span>${dish.name}</span>
-      <span class="tag-cta">OPEN →</span>
+      <span class="tag-cta">View</span>
     `;
     btn.addEventListener('click', () => openDishById(dish.id));
     worldLabelsEl.appendChild(btn);
@@ -208,7 +213,7 @@ function syncDishesUI() {
       <img src="${dish.image}" alt="${dish.name}" />
       <span>
         <span class="dish-chip-name">${dish.name}</span>
-        <span class="dish-chip-meta">${dish.isStarter ? 'House Dish' : 'My Dish'} · ${dish.steps?.length || 1} steps</span>
+        <span class="dish-chip-meta">${dish.isStarter ? 'House' : 'Yours'} · ${dish.steps?.length || 1} steps</span>
       </span>
     `;
     chip.addEventListener('click', () => openDishById(dish.id));
@@ -223,7 +228,7 @@ const recipeModal = new RecipeModal(document.getElementById('recipeModal'), {
     DishStore.removeDish(dishId);
     dishes = DishStore.loadAll();
     syncDishesUI();
-    showToast('Dish cleared from the counter.');
+    showToast('Removed from the counter.');
   }
 });
 
@@ -234,8 +239,8 @@ const uploadModal = new UploadModal(document.getElementById('uploadModal'), {
     syncDishesUI();
     kitchen.triggerWokToss();
     goToZone('dishes');
-    triggerChefSpeak(`✨ "${saved.name}" is plated warm on the counter!`);
-    showToast(`Plated "${saved.name}" inside your kitchen.`);
+    triggerChefSpeak(`${saved.name}. On the counter.`);
+    showToast(`Saved: ${saved.name}`);
   }
 });
 
@@ -277,7 +282,7 @@ function selectConstellation(con) {
   skyDome.setHighlightedConstellation(con.id);
 
   document.getElementById('conName').textContent = con.name;
-  document.getElementById('conCoords').textContent = `ALT ${con.altDeg}° · ${con.compass} (${con.azDeg}°)`;
+  document.getElementById('conCoords').textContent = `${con.altDeg}° ${con.compass}`;
   document.getElementById('conSubtitle').textContent = con.subtitle;
   document.getElementById('conLore').textContent = con.lore;
   document.getElementById('conBrightest').textContent = con.brightest;
@@ -304,7 +309,7 @@ function refreshAstronomyUI() {
 
   const mins = Math.round(skyDome.timeOffsetMinutes);
   if (Math.abs(mins) < 2) {
-    timeWarpLabel.textContent = 'LIVE NOW';
+    timeWarpLabel.textContent = 'Now';
   } else {
     const sign = mins > 0 ? '+' : '-';
     const abs = Math.abs(mins);
@@ -326,14 +331,14 @@ function refreshAstronomyUI() {
     if (!el) {
       el = document.createElement('button');
       el.className = 'star-label-pill';
-      el.textContent = `✦ ${con.name}`;
+      el.textContent = con.name;
       el.addEventListener('click', () => selectConstellation(con));
       starLabelsEl.appendChild(el);
       starLabelEls.set(con.id, el);
     }
     el.classList.toggle('active', selectedConstellationId === con.id);
     if (selectedConstellationId === con.id) {
-      document.getElementById('conCoords').textContent = `ALT ${con.altDeg}° · ${con.compass} (${con.azDeg}°)`;
+      document.getElementById('conCoords').textContent = `${con.altDeg}° ${con.compass}`;
     }
   });
 }
@@ -352,15 +357,15 @@ document.getElementById('geoBtn').addEventListener('click', () => {
     showToast('Geolocation not supported in this browser.');
     return;
   }
-  showToast('Finding your real night sky...');
+  showToast('Locating…');
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       skyDome.setObserver(pos.coords.latitude, pos.coords.longitude);
       refreshAstronomyUI();
       soundFX.playStarChime();
-      showToast(`Synced to your live sky (${pos.coords.latitude.toFixed(1)}°, ${pos.coords.longitude.toFixed(1)}°)`);
+      showToast(`Sky set to your location (${pos.coords.latitude.toFixed(1)}°, ${pos.coords.longitude.toFixed(1)}°)`);
     },
-    () => showToast('Location declined — pick any city preset.'),
+    () => showToast('Location unavailable. Choose a city instead.'),
     { timeout: 6000 }
   );
 });
@@ -373,14 +378,14 @@ timeWarpSlider.addEventListener('input', () => {
 warpPlayBtn.addEventListener('click', () => {
   soundFX.playClick();
   isWarpingSky = !isWarpingSky;
-  warpPlayBtn.textContent = isWarpingSky ? '⏸ PAUSE SKY' : '▶ DRIFT SKY';
+  warpPlayBtn.textContent = isWarpingSky ? 'Pause' : 'Play';
   warpPlayBtn.classList.toggle('active', isWarpingSky);
 });
 
 warpResetBtn.addEventListener('click', () => {
   soundFX.playClick();
   isWarpingSky = false;
-  warpPlayBtn.textContent = '▶ DRIFT SKY';
+  warpPlayBtn.textContent = 'Play';
   warpPlayBtn.classList.remove('active');
   skyDome.timeOffsetMinutes = 0;
   timeWarpSlider.value = '0';
@@ -423,8 +428,9 @@ document.getElementById('openUploadBtn').addEventListener('click', () => {
 const soundBtn = document.getElementById('soundToggleBtn');
 soundBtn.addEventListener('click', () => {
   const on = soundFX.toggle();
-  soundBtn.textContent = on ? '🔊' : '🔇';
-  showToast(on ? 'Ambient night wind & kitchen sizzle on' : 'Sound muted');
+  soundBtn.innerHTML = on ? SOUND_ON_ICON : SOUND_OFF_ICON;
+  soundBtn.setAttribute('aria-pressed', String(on));
+  showToast(on ? 'Sound on' : 'Sound off');
 });
 
 // --- 3D Raycasting for Clicking Plates & Chef ---
@@ -566,6 +572,21 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   skyDome.bgStarsMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
   skyDome.catStarsMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio, 2);
+});
+
+// --- Opening title ---
+const introEl = document.getElementById('intro');
+document.body.classList.add('is-intro');
+function enterWorld() {
+  if (!document.body.classList.contains('is-intro')) return;
+  document.body.classList.remove('is-intro');
+  introEl.classList.add('gone');
+  setTimeout(() => introEl.remove(), 1200);
+  moveCameraTo(CAMERA_ZONES.outside.pos, CAMERA_ZONES.outside.target, 2.6);
+}
+document.getElementById('introEnter').addEventListener('click', enterWorld);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') enterWorld();
 });
 
 // --- Boot ---

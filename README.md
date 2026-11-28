@@ -1,21 +1,33 @@
-# ASTRO WOK — 3D Cyberpunk Anime Sky-Kitchen
+# Cucina
 
-A bold, interactive 3D cyberpunk rooftop cooking world built with **Three.js** and **Vite**:
+A single lit kitchen in the dark, under the real night sky. Built with **Three.js** and **Vite**.
 
-- **3D Floating Cyber Sky-Kitchen:** Rain-slicked neo-rooftop deck suspended over a distant neon skyline, glowing L-shaped kitchen counter, overhead `ASTRO WOK` neon sign, swaying izakaya lanterns, animated wok flames/spices/steam, and a charismatic Black anime chef actively tossing the wok.
-- **Interactive Holographic Dishes & Live Cook Mode:** Click any glowing 3D dish station (starting with *Neon Oxtail Ramen*, *Honey-Jerk Glazed Salmon*, and *Astro Crispy Wings & Cast-Iron Mac*) to open a cyberpunk recipe dossier with flavor telemetry, checkable mise-en-place ingredients, step-by-step cook cards, heat meters, and built-in countdown timers with Web Audio chimes.
-- **Real-Time Starry Sky & Constellations:** Client-side astronomical engine (Julian Date + Local Sidereal Time + Equatorial→Horizontal projection) plotting real J2000 bright stars and 14 constellations, complete with city/GPS sky switcher, time-warp sky spinner, toggleable constellation lines & star labels, and clickable constellation lore cards.
-- **Dish Upload Studio ("Drop a Dish"):** Upload your own cooked dishes (with client-side 1:1 photo resize/compression and `localStorage` persistence) to immediately spawn new glowing 3D dish pedestals in the sky-kitchen.
+**Live:** https://bizurejr.github.io/cucina/
 
-## Local Development
+- **The kitchen.** A timber pavilion on an empty plain. A backlit cook works the wok, and your dishes sit plated on the counter. Click a plate to open its recipe.
+- **Recipes.** Each recipe card has a method you step through, an ingredient checklist, timers for each step, and a note from the chef.
+- **The sky.** The stars are computed in the browser (Julian date → local sidereal time → alt/az) from real J2000 star positions and 14 constellations. You can choose a city or use your location, scrub through the night, and tap a constellation to read about it.
+- **Your dishes.** Add a photo and a method. The photo is cropped in the browser and saved to `localStorage`, and the dish shows up on the counter.
+
+## Develop
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Production Build
+## Build
 
 ```bash
 npm run build
 ```
+
+Pushing to `main` deploys to GitHub Pages via `.github/workflows/deploy.yml`.
+
+## Photo credits
+
+All photos are from Wikimedia Commons, licensed CC BY 2.0, and cropped square.
+
+- Ramen: Guilhem Vellut, *Tonkotsu Ramen Special, Hakata Choten, Paris*
+- Salmon: HarshLight, *Sesame Soy Glazed Skuna Bay Salmon*
+- Wings: Choo Yut Shing, *Fried Chicken Wings*

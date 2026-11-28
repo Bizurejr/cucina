@@ -166,9 +166,9 @@ export const CONSTELLATIONS = [
   {
     id: 'orion',
     name: 'Orion',
-    subtitle: 'The Celestial Hunter',
+    subtitle: 'The Hunter',
     brightest: 'Rigel & Betelgeuse',
-    lore: 'Twin giant beacons — crimson Betelgeuse and blue-white Rigel — anchor the winter wok-fire sky.',
+    lore: 'Twin giant beacons — crimson Betelgeuse and blue-white Rigel — anchor the winter sky.',
     lines: [
       ['ori_bet', 'ori_mei'], ['ori_mei', 'ori_bel'], ['ori_bet', 'ori_bel'],
       ['ori_bet', 'ori_alt'], ['ori_bel', 'ori_min'],
@@ -179,9 +179,9 @@ export const CONSTELLATIONS = [
   {
     id: 'ursa-major',
     name: 'Ursa Major',
-    subtitle: 'The Cosmic Wok Ladle',
+    subtitle: 'The Great Bear',
     brightest: 'Alioth & Dubhe',
-    lore: 'The Big Dipper — seven bright stars forming a giant sky ladle whose lip points straight to Polaris.',
+    lore: 'The Big Dipper — seven bright stars whose two pointer stars lead straight to Polaris.',
     lines: [
       ['uma_dub', 'uma_mer'], ['uma_mer', 'uma_phe'], ['uma_phe', 'uma_meg'],
       ['uma_meg', 'uma_dub'], ['uma_meg', 'uma_ali'], ['uma_ali', 'uma_miz'],
@@ -191,7 +191,7 @@ export const CONSTELLATIONS = [
   {
     id: 'ursa-minor',
     name: 'Ursa Minor',
-    subtitle: 'The North Star Anchor',
+    subtitle: 'The Little Bear',
     brightest: 'Polaris',
     lore: 'Pinned to the northern celestial pole by Polaris — the entire night sky pivots around its handle tip.',
     lines: [
@@ -203,9 +203,9 @@ export const CONSTELLATIONS = [
   {
     id: 'cassiopeia',
     name: 'Cassiopeia',
-    subtitle: 'The Neon Crown (W)',
+    subtitle: 'The Queen',
     brightest: 'Schedar',
-    lore: 'An unmistakable electric W blazing through the northern Milky Way across from the Big Dipper.',
+    lore: 'An unmistakable W set in the northern Milky Way across from the Big Dipper.',
     lines: [
       ['cas_cap', 'cas_sch'], ['cas_sch', 'cas_gam'],
       ['cas_gam', 'cas_ruc'], ['cas_ruc', 'cas_seg']
@@ -225,9 +225,9 @@ export const CONSTELLATIONS = [
   {
     id: 'lyra',
     name: 'Lyra',
-    subtitle: 'The Midnight Synth Harp',
+    subtitle: 'The Lyre',
     brightest: 'Vega',
-    lore: 'Crowned by dazzling blue-white Vega — one corner of the Summer Triangle above rooftop alleys.',
+    lore: 'Crowned by dazzling blue-white Vega — one corner of the Summer Triangle.',
     lines: [
       ['lyr_veg', 'lyr_eps'], ['lyr_veg', 'lyr_zet'], ['lyr_zet', 'lyr_bet'],
       ['lyr_bet', 'lyr_gam'], ['lyr_gam', 'lyr_del'], ['lyr_del', 'lyr_zet']
@@ -236,7 +236,7 @@ export const CONSTELLATIONS = [
   {
     id: 'aquila',
     name: 'Aquila',
-    subtitle: 'The Cyber Eagle',
+    subtitle: 'The Eagle',
     brightest: 'Altair',
     lore: 'Fast-spinning Altair leads Aquila across the celestial equator, completing the Summer Triangle.',
     lines: [
@@ -247,9 +247,9 @@ export const CONSTELLATIONS = [
   {
     id: 'canis-major',
     name: 'Canis Major',
-    subtitle: 'Home of Sirius',
+    subtitle: 'The Great Dog',
     brightest: 'Sirius (-1.46 mag)',
-    lore: 'Follow Orion’s Belt downward to ignite Sirius — the brightest star in Earth’s entire night sky.',
+    lore: 'Follow Orion’s Belt downward to Sirius, the brightest star in the night sky.',
     lines: [
       ['cma_mir', 'cma_sir'], ['cma_sir', 'cma_mul'], ['cma_sir', 'cma_wez'],
       ['cma_wez', 'cma_adh'], ['cma_wez', 'cma_alu']
@@ -258,9 +258,9 @@ export const CONSTELLATIONS = [
   {
     id: 'taurus',
     name: 'Taurus',
-    subtitle: 'The Ember Bull & Pleiades',
+    subtitle: 'The Bull',
     brightest: 'Aldebaran',
-    lore: 'Fiery orange Aldebaran glares out of the Hyades V-cluster beneath the glittering Seven Sisters.',
+    lore: 'Orange Aldebaran sits in the Hyades V-cluster beneath the glittering Seven Sisters.',
     lines: [
       ['tau_eln', 'tau_eps'], ['tau_eps', 'tau_gam'], ['tau_gam', 'tau_ald'],
       ['tau_ald', 'tau_zet'], ['tau_gam', 'tau_lam'], ['tau_eps', 'tau_alc']
@@ -269,7 +269,7 @@ export const CONSTELLATIONS = [
   {
     id: 'gemini',
     name: 'Gemini',
-    subtitle: 'The Twin Stars',
+    subtitle: 'The Twins',
     brightest: 'Pollux & Castor',
     lore: 'Warm golden Pollux and crisp white Castor stand shoulder to shoulder above Orion’s raised hand.',
     lines: [
@@ -280,9 +280,9 @@ export const CONSTELLATIONS = [
   {
     id: 'leo',
     name: 'Leo',
-    subtitle: 'The Sickle Lion',
+    subtitle: 'The Lion',
     brightest: 'Regulus',
-    lore: 'A regal backwards question-mark sickle leaping across the spring sky toward bright Denebola.',
+    lore: 'A backwards question mark, the Sickle, marks the head; Denebola marks the tail.',
     lines: [
       ['leo_reg', 'leo_eta'], ['leo_eta', 'leo_alg'], ['leo_alg', 'leo_adh'],
       ['leo_adh', 'leo_ras'], ['leo_ras', 'leo_eps'],
@@ -293,9 +293,9 @@ export const CONSTELLATIONS = [
   {
     id: 'scorpius',
     name: 'Scorpius',
-    subtitle: 'Heart of Antares',
+    subtitle: 'The Scorpion',
     brightest: 'Antares',
-    lore: 'A sweeping fishhook of stars centered on red supergiant Antares — rival to Mars in color and flame.',
+    lore: 'A sweeping fishhook of stars centered on red supergiant Antares — its name means rival of Mars.',
     lines: [
       ['sco_gra', 'sco_dsc'], ['sco_dsc', 'sco_pi'], ['sco_dsc', 'sco_ant'],
       ['sco_ant', 'sco_tau'], ['sco_tau', 'sco_eps'], ['sco_eps', 'sco_zet'],
@@ -306,7 +306,7 @@ export const CONSTELLATIONS = [
   {
     id: 'pegasus',
     name: 'Pegasus',
-    subtitle: 'The Great Autumn Square',
+    subtitle: 'The Winged Horse',
     brightest: 'Enif & Alpheratz',
     lore: 'Four landmark stars framing a massive diamond high in the autumn sky.',
     lines: [

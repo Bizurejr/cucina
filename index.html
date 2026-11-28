@@ -3,138 +3,140 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CUCINA // A Lone Kitchen Under the Stars</title>
+    <title>Cucina — A Kitchen Under the Stars</title>
     <meta
       name="description"
-      content="A lone glowing kitchen in the middle of nowhere under a real-time starry sky. Step inside to see the chef cooking and explore your dishes, or walk outside to stargaze."
+      content="A single lit kitchen in the dark, under the real night sky. Step inside to cook from the counter, or walk out and read the constellations overhead."
     />
+    <meta name="theme-color" content="#0b0908" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
   </head>
   <body>
-    <!-- Full-bleed 3D World -->
-    <canvas id="astro-canvas" aria-label="Cucina 3D World"></canvas>
+    <canvas id="astro-canvas" aria-label="Cucina, an interactive 3D kitchen under the night sky"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
 
-    <!-- Subtle 3D-Projected Labels (Dishes when inside, Constellations when stargazing) -->
     <div id="world-labels" class="world-labels"></div>
     <div id="star-labels" class="star-labels"></div>
 
-    <!-- Whisper-quiet Chef Speech Bubble -->
     <div id="chef-bubble" class="chef-bubble" role="status" aria-live="polite"></div>
 
-    <!-- Minimal Atmospheric Top Bar -->
-    <header class="hud-top">
-      <div class="brand-lockup" id="brandHomeBtn" title="Return to outside approach">
-        <div class="brand-title">CUCINA <span>· 星鍋</span></div>
-        <div class="brand-sub" id="zoneIndicator">OUTSIDE · UNDER THE STARS</div>
+    <!-- Opening title -->
+    <section id="intro" class="intro" aria-label="Welcome">
+      <div class="intro-inner">
+        <p class="intro-kicker">A kitchen at the edge of nowhere</p>
+        <h1 class="intro-title">Cucina</h1>
+        <p class="intro-lede">One lit room under a real night sky. Cook from the counter, then walk out and look up.</p>
+        <button id="introEnter" class="btn primary large">Enter</button>
       </div>
+    </section>
+
+    <header class="hud-top">
+      <button class="brand-lockup" id="brandHomeBtn" title="Back outside">
+        <span class="brand-title">Cucina</span>
+        <span class="brand-sub" id="zoneIndicator">Outside</span>
+      </button>
 
       <div class="hud-top-actions">
-        <button id="openUploadBtn" class="ghost-pill warm" title="Add a dish you cooked to the kitchen">
-          ＋ Add My Dish
+        <button id="openUploadBtn" class="ghost-pill warm" title="Add a dish you cooked">
+          <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.4"/></svg>
+          Add a dish
         </button>
-        <button id="skyToggleBtn" class="ghost-pill" title="Toggle stargazing controls">
-          ✦ Sky
-        </button>
-        <button id="soundToggleBtn" class="ghost-icon-btn" title="Enable ambient night & kitchen sound" aria-label="Toggle ambient sound">
-          🔇
+        <button id="skyToggleBtn" class="ghost-pill" title="Sky controls">Sky</button>
+        <button id="soundToggleBtn" class="ghost-icon-btn" title="Sound" aria-label="Toggle sound" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- Collapsible Stargazer Panel (hidden by default until you go outside to stargaze or tap ✦ Sky) -->
-    <aside id="skyPanel" class="sky-panel hidden-drawer">
+    <aside id="skyPanel" class="sky-panel hidden-drawer" aria-label="Night sky">
       <div class="sky-panel-head">
         <div>
-          <div class="sky-kicker">REAL-TIME NIGHT SKY</div>
+          <div class="sky-kicker">Night sky, live</div>
           <div class="sky-clock" id="skyClock">--:--</div>
         </div>
-        <button id="skyCloseBtn" class="mini-btn" aria-label="Close sky panel">✕</button>
+        <button id="skyCloseBtn" class="mini-btn icon" aria-label="Close sky panel">
+          <svg viewBox="0 0 14 14" width="10" height="10"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
       </div>
 
       <div class="sky-panel-body">
         <div class="sky-stat-grid">
           <div class="sky-stat">
-            <span>SIDEREAL (LST)</span>
+            <span>Sidereal time</span>
             <strong id="skyLst">00h 00m</strong>
           </div>
           <div class="sky-stat">
-            <span>CONSTELLATIONS</span>
+            <span>Constellations</span>
             <strong id="skyVisibleCount">0</strong>
           </div>
         </div>
 
         <div class="sky-row">
-          <label for="observerSelect">OBSERVER SKY</label>
+          <label for="observerSelect">Observer</label>
           <div class="sky-loc-wrap">
             <select id="observerSelect"></select>
-            <button id="geoBtn" class="mini-btn" title="Use my real GPS sky">📍</button>
+            <button id="geoBtn" class="mini-btn icon" title="Use my location" aria-label="Use my location">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+            </button>
           </div>
         </div>
 
         <div class="sky-row">
           <div class="sky-row-label">
-            <label for="timeWarpSlider">TIME WARP</label>
-            <span id="timeWarpLabel">LIVE NOW</span>
+            <label for="timeWarpSlider">Time</label>
+            <span id="timeWarpLabel">Now</span>
           </div>
           <input id="timeWarpSlider" type="range" min="-720" max="720" step="5" value="0" />
           <div class="warp-controls">
-            <button id="warpPlayBtn" class="mini-btn wide">▶ DRIFT SKY</button>
-            <button id="warpResetBtn" class="mini-btn">NOW</button>
+            <button id="warpPlayBtn" class="mini-btn wide">Play</button>
+            <button id="warpResetBtn" class="mini-btn">Now</button>
           </div>
         </div>
 
         <div class="sky-toggles">
           <label class="toggle-chip">
             <input type="checkbox" id="toggleLines" checked />
-            <span>Constellation Lines</span>
+            <span>Lines</span>
           </label>
           <label class="toggle-chip">
             <input type="checkbox" id="toggleStarLabels" checked />
-            <span>Constellation Names</span>
+            <span>Names</span>
           </label>
         </div>
 
         <div id="constellationCard" class="constellation-card hidden">
           <div class="con-head">
             <strong id="conName">Orion</strong>
-            <span id="conCoords">ALT 42° · SE</span>
+            <span id="conCoords"></span>
           </div>
-          <div class="con-sub" id="conSubtitle">The Celestial Hunter</div>
+          <div class="con-sub" id="conSubtitle"></div>
           <p id="conLore"></p>
           <div class="con-bright">Brightest: <span id="conBrightest"></span></div>
         </div>
       </div>
     </aside>
 
-    <!-- Minimal Bottom World Navigation Dock -->
     <footer class="hud-bottom">
-      <!-- Expandable Dish Tray (appears smoothly when viewing My Dishes or toggled) -->
-      <div class="dish-dock collapsed" id="dishDock" aria-label="Cooked dishes"></div>
+      <div class="dish-dock collapsed" id="dishDock" aria-label="Dishes"></div>
 
-      <nav class="world-nav" role="group" aria-label="Explore world">
+      <nav class="world-nav" role="group" aria-label="Move around">
         <button class="nav-btn active" data-cam="outside">Outside</button>
-        <button class="nav-btn" data-cam="inside">Step Inside</button>
-        <button class="nav-btn" data-cam="dishes">My Dishes <span class="nav-badge" id="dishCountBadge">3</span></button>
-        <button class="nav-btn stars" data-cam="stargaze">✦ Look at Stars</button>
+        <button class="nav-btn" data-cam="inside">Kitchen</button>
+        <button class="nav-btn" data-cam="dishes">Counter <span class="nav-badge" id="dishCountBadge">3</span></button>
+        <button class="nav-btn stars" data-cam="stargaze">Sky</button>
       </nav>
 
-      <div class="hud-hint">
-        Drag to look around · WASD / Arrows to walk · Click any plate inside the kitchen
-      </div>
+      <div class="hud-hint">Drag to look · WASD to walk · Click a plate</div>
     </footer>
 
-    <!-- Creative Pop-Up Recipe Modal -->
     <div id="recipeModal" class="modal-root" aria-hidden="true"></div>
-
-    <!-- Add My Dish Studio Modal -->
     <div id="uploadModal" class="modal-root" aria-hidden="true"></div>
 
-    <!-- Subtle Toast -->
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
     <script type="module" src="/src/main.js"></script>

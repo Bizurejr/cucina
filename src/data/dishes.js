@@ -1,5 +1,5 @@
 /**
- * Cucina // Astro Wok — Dish Data & Persistence Layer
+ * Cucina — Dish Data & Persistence Layer
  *
  * Client-side localStorage adapter so every dish you cook persists immediately
  * with zero login. Structured cleanly to swap in Supabase/Firebase/Cloudinary later.
@@ -11,9 +11,10 @@ const HIDDEN_STARTERS_KEY = 'astro_wok_hidden_starters_v1';
 export const STARTER_DISHES = [
   {
     id: 'neon-oxtail-ramen',
-    name: 'Midnight Oxtail Ramen',
-    subtitle: 'Slow-Braised Oxtail Broth · Chili Oil Swirl',
-    image: './assets/dish-ramen.jpg',
+    name: 'Oxtail Ramen',
+    subtitle: 'Slow-braised oxtail broth, soy egg, chili oil',
+    image: './assets/photo-ramen.jpg',
+    credit: 'Photo: Guilhem Vellut, CC BY 2.0',
     accent: '#ffb85c',
     vibe: 'Deep Soul · After-Hours',
     prepTime: '35 min active · 3.5 hr braise',
@@ -40,7 +41,7 @@ export const STARTER_DISHES = [
         instruction:
           'Crank your wok or heavy Dutch oven until wisps of smoke appear. Sear oxtail pieces in batches until deeply mahogany on every edge, then toss in halved garlic, ginger coins, and scallion whites until blistered and fragrant.',
         heat: 5,
-        heatLabel: 'Wok Hei Inferno',
+        heatLabel: 'Full flame',
         timerSeconds: 480,
         vibe: 'High-heat Maillard crust',
         tip: 'Do not crowd the wok — steam kills crust. Give each piece breathing room.'
@@ -50,7 +51,7 @@ export const STARTER_DISHES = [
         instruction:
           'Deglaze with Shaoxing wine, then bloom star anise, allspice, thyme, dark soy, and brown sugar for 45 seconds. Pour in stock to submerge, drop to a lazy bubble, cover, and braise until oxtail meat trembles off the bone.',
         heat: 2,
-        heatLabel: 'Low Simmer',
+        heatLabel: 'Low',
         timerSeconds: 1200,
         vibe: 'Slow collagen magic (full braise ~3 hrs)',
         tip: 'Skim the top once after 30 minutes, then leave a thin sheen of rich golden fat for silkiness.'
@@ -60,7 +61,7 @@ export const STARTER_DISHES = [
         instruction:
           'Lower cold eggs gently into briskly boiling water for exactly 6 minutes 30 seconds, then shock immediately in an ice bath. Peel and bathe in a quick mix of shoyu, mirin, and splash of water.',
         heat: 4,
-        heatLabel: 'Rolling Boil',
+        heatLabel: 'High',
         timerSeconds: 390,
         vibe: 'Precision custard yolk',
         tip: 'Tap a tiny pinhole in the wide end of the shell before boiling for effortless peeling.'
@@ -70,7 +71,7 @@ export const STARTER_DISHES = [
         instruction:
           'Dry-char thick scallion stalks in the smoking wok until tiger-striped with black blisters. Meanwhile drop fresh wavy ramen noodles into salted boiling water for 90 seconds so they stay springy.',
         heat: 5,
-        heatLabel: 'Blister High',
+        heatLabel: 'Full flame',
         timerSeconds: 90,
         vibe: 'Springy bite + smoky char',
         tip: 'Warm your ramen bowls with a splash of hot noodle water first so the broth stays piping hot.'
@@ -80,7 +81,7 @@ export const STARTER_DISHES = [
         instruction:
           'Ladle the glossy oxtail broth over the noodles, crown with tender braised oxtail chunks, charred scallions, halved jammy egg, crispy shallots, bamboo shoots, and tucked nori. Finish with a glowing ribbon of chili oil.',
         heat: 1,
-        heatLabel: 'Plate & Serve',
+        heatLabel: 'Off heat',
         timerSeconds: 0,
         vibe: 'Serve immediately under the stars',
         tip: 'Give one final crack of black pepper and sesame seeds right at the counter.'
@@ -91,8 +92,9 @@ export const STARTER_DISHES = [
   {
     id: 'honey-jerk-salmon',
     name: 'Honey-Jerk Glazed Salmon',
-    subtitle: 'Mango-Habanero Lacquer · Sweet Plantains & Coconut Rice',
-    image: './assets/dish-salmon.jpg',
+    subtitle: 'Mango-habanero glaze, sweet plantain, coconut rice',
+    image: './assets/photo-salmon.jpg',
+    credit: 'Photo: HarshLight, CC BY 2.0',
     accent: '#ff9642',
     vibe: 'Island Hearth Heat',
     prepTime: '30 min total',
@@ -117,7 +119,7 @@ export const STARTER_DISHES = [
         instruction:
           'Combine rinsed jasmine rice, coconut milk, water, salt, smashed garlic, and a sprig of thyme. Bring to a quick simmer, cover tightly, drop to lowest heat for 14 minutes, then let rest off-heat 5 minutes before fluffing with herbs.',
         heat: 2,
-        heatLabel: 'Gentle Steam',
+        heatLabel: 'Low',
         timerSeconds: 840,
         vibe: 'Fluffy, fragrant foundation',
         tip: 'Resist peeking under the lid — trapped steam gives every grain that velvety coconut coat.'
@@ -127,7 +129,7 @@ export const STARTER_DISHES = [
         instruction:
           'Warm wildflower honey, jerk marinade, mango nectar, fresh lime zest, and lime juice in a small saucepan until glossy and syrupy. Brush half onto the salmon flesh while reserving clean glaze for finishing.',
         heat: 3,
-        heatLabel: 'Medium Glaze',
+        heatLabel: 'Medium',
         timerSeconds: 180,
         vibe: 'Sweet-heat alchemy',
         tip: 'Keep finishing glaze separate from raw-fish brushes for clean, shiny lacquering.'
@@ -137,7 +139,7 @@ export const STARTER_DISHES = [
         instruction:
           'Heat neutral oil in a wide skillet over medium heat. Lay diagonal plantain slices in a single layer and fry until deep amber-gold with crispy caramelized rims, flipping once, then drain with a tiny pinch of flaky sea salt.',
         heat: 3,
-        heatLabel: 'Golden Fry',
+        heatLabel: 'Medium',
         timerSeconds: 300,
         vibe: 'Crispy edges, custardy center',
         tip: 'Too hot burns the sugar before the middle turns jammy — aim for a steady gentle sizzle.'
@@ -147,7 +149,7 @@ export const STARTER_DISHES = [
         instruction:
           'Sear salmon skin-side down in a hot cast-iron pan for 4 minutes until crackling crisp. Flip for 90 seconds, spoon the reserved honey-jerk lacquer over the top until bubbling and lightly charred at the edges.',
         heat: 4,
-        heatLabel: 'Crisp Sear',
+        heatLabel: 'High',
         timerSeconds: 330,
         vibe: 'Glass-skin crunch + sticky glaze',
         tip: 'Press gently on the fillet with a fish spatula for the first 30 seconds so the skin stays flat.'
@@ -157,7 +159,7 @@ export const STARTER_DISHES = [
         instruction:
           'Mound the herbed coconut rice beside the shingled sweet plantains, set the glistening salmon center stage, drizzle pan glaze over top, and finish with fresh lime wedges and herbs.',
         heat: 1,
-        heatLabel: 'Finish & Serve',
+        heatLabel: 'Off heat',
         timerSeconds: 0,
         vibe: 'Bright citrus pop',
         tip: 'Squeeze lime right before the first bite to wake up the honey-habanero spice.'
@@ -167,9 +169,10 @@ export const STARTER_DISHES = [
   },
   {
     id: 'astro-wings-mac',
-    name: 'Crispy Honey-Hot Wings & Cast-Iron Mac',
-    subtitle: 'Double-Fried Garlic Wings · Bubbling 4-Cheese Skillet',
-    image: './assets/dish-wings.jpg',
+    name: 'Honey-Hot Wings',
+    subtitle: 'Double-fried, garlic glaze, cast-iron mac on the side',
+    image: './assets/photo-wings.jpg',
+    credit: 'Photo: Choo Yut Shing, CC BY 2.0',
     accent: '#f0c27b',
     vibe: 'Late-Night Comfort',
     prepTime: '45 min total',
@@ -194,7 +197,7 @@ export const STARTER_DISHES = [
         instruction:
           'Melt butter in a cast-iron skillet, whisk in flour for 90 seconds, then slowly stream in warm milk and cream until silky. Off the heat, stir in Dijon, nutmeg, and 3/4 of your hand-grated cheeses until molten.',
         heat: 3,
-        heatLabel: 'Silky Simmer',
+        heatLabel: 'Medium',
         timerSeconds: 360,
         vibe: 'Zero-grain liquid gold',
         tip: 'Always grate cheese from blocks — pre-shredded bags contain starch that stops ultra-smooth cheese pulls.'
@@ -204,7 +207,7 @@ export const STARTER_DISHES = [
         instruction:
           'Fold par-cooked pasta into the cheese sauce right in the mini cast-iron skillet, blanket with the remaining cheddar & mozzarella, and bake at 400°F until bubbling furiously with blistered golden peaks.',
         heat: 4,
-        heatLabel: '400°F Broil Finish',
+        heatLabel: 'High',
         timerSeconds: 900,
         vibe: 'Bubbling lava cheese pull',
         tip: 'Hit the broiler for the last 90 seconds to get those caramelized tiger spots.'
@@ -214,7 +217,7 @@ export const STARTER_DISHES = [
         instruction:
           'Toss seasoned wings in the potato starch-flour mix so every crevice is dusted. Fry at 350°F for 8 minutes until pale gold and cooked through, then rest on a wire rack for 3 minutes.',
         heat: 4,
-        heatLabel: '350°F Fry',
+        heatLabel: 'High',
         timerSeconds: 480,
         vibe: 'Moisture-evaporating base',
         tip: 'Resting between fries lets internal steam escape so the second fry shatters like glass.'
@@ -224,7 +227,7 @@ export const STARTER_DISHES = [
         instruction:
           'Bump oil to 385°F and flash-fry wings for 2 minutes until audibly crisp. Toss immediately in a warm wok with melted garlic honey-hot glaze, crushed roasted peanuts, and chili flakes.',
         heat: 5,
-        heatLabel: '385°F Flash Crisp',
+        heatLabel: 'Full flame',
         timerSeconds: 120,
         vibe: 'Shatter crunch + sticky fire',
         tip: 'Toss for only 10 seconds in the wok so the glaze clings thinly without softening the crust.'
@@ -234,7 +237,7 @@ export const STARTER_DISHES = [
         instruction:
           'Shower the bubbling cast-iron mac with snipped chives, pile the glistening honey-hot wings onto a dark slate platter with extra dipping chili sauce and fresh lime wedges.',
         heat: 1,
-        heatLabel: 'Feast Mode',
+        heatLabel: 'Off heat',
         timerSeconds: 0,
         vibe: 'Grab chopsticks & a spoon',
         tip: 'Warning: cast-iron handle is molten — wrap with a kitchen towel before serving.'

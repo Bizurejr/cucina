@@ -1,11 +1,11 @@
 import { soundFX } from './sound.js';
 
 const ACCENT_CHOICES = [
-  { hex: '#ffb85c', name: 'Warm Amber' },
-  { hex: '#ff7e29', name: 'Wok Ember' },
-  { hex: '#9cdbff', name: 'Starlight Blue' },
-  { hex: '#d4a373', name: 'Cedar Gold' },
-  { hex: '#f48fb1', name: 'Midnight Rose' }
+  { hex: '#d9a066', name: 'Brass' },
+  { hex: '#c2703d', name: 'Ember' },
+  { hex: '#a8b5a0', name: 'Sage' },
+  { hex: '#b9a389', name: 'Linen' },
+  { hex: '#9fb3c8', name: 'Slate' }
 ];
 
 /**
@@ -40,47 +40,48 @@ function compressImageToDataUrl(file, maxDim = 640) {
 }
 
 /**
- * Generate a stylized cyberpunk fallback dish card image if user publishes
- * a quick recipe without uploading a photo first.
+ * Quiet typographic placeholder when a dish is saved without a photo.
  */
-function generateCyberDishArt(title, accentHex) {
+function generatePlaceholderArt(title, accentHex) {
   const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 512;
+  c.width = 640;
+  c.height = 640;
   const ctx = c.getContext('2d');
-
-  const g = ctx.createLinearGradient(0, 0, 512, 512);
-  g.addColorStop(0, '#0a0f26');
-  g.addColorStop(0.5, '#191038');
-  g.addColorStop(1, '#071422');
+  const g = ctx.createRadialGradient(320, 300, 40, 320, 320, 420);
+  g.addColorStop(0, '#2a1f17');
+  g.addColorStop(1, '#0e0b09');
   ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 512, 512);
+  ctx.fillRect(0, 0, 640, 640);
 
-  // Glowing neon rings
   ctx.strokeStyle = accentHex;
-  ctx.lineWidth = 6;
-  ctx.shadowColor = accentHex;
-  ctx.shadowBlur = 24;
+  ctx.globalAlpha = 0.5;
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.arc(256, 230, 128, 0, Math.PI * 2);
+  ctx.arc(320, 300, 170, 0, Math.PI * 2);
   ctx.stroke();
+  ctx.globalAlpha = 1;
 
-  ctx.font = '900 108px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('🍜', 256, 235);
-
-  ctx.shadowBlur = 12;
-  ctx.fillStyle = '#ffffff';
-  ctx.font = '800 34px "Chakra Petch", sans-serif';
-  const safe = (title || 'ASTRO SPECIAL').slice(0, 22).toUpperCase();
-  ctx.fillText(safe, 256, 415);
+  ctx.fillStyle = '#f3e9dc';
+  ctx.font = 'italic 400 44px "Instrument Serif", Georgia, serif';
+  const words = (title || 'Untitled').split(' ');
+  const lines = [];
+  let line = '';
+  words.forEach((w) => {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > 260 && line) {
+      lines.push(line);
+      line = w;
+    } else line = test;
+  });
+  lines.push(line);
+  lines.slice(0, 3).forEach((l, i, arr) => ctx.fillText(l, 320, 300 + (i - (arr.length - 1) / 2) * 50));
 
   ctx.fillStyle = accentHex;
-  ctx.font = '700 18px monospace';
-  ctx.fillText('ASTRO WOK // USER DROP', 256, 458);
-
-  return c.toDataURL('image/jpeg', 0.88);
+  ctx.font = '500 14px "Inter", sans-serif';
+  ctx.fillText('C U C I N A', 320, 560);
+  return c.toDataURL('image/jpeg', 0.9);
 }
 
 export class UploadModal {
@@ -89,7 +90,7 @@ export class UploadModal {
     this.onPublish = onPublish;
     this.isOpen = false;
     this.imageDataUrl = null;
-    this.accent = '#ffb85c';
+    this.accent = '#d9a066';
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.isOpen) this.close();
@@ -99,7 +100,7 @@ export class UploadModal {
   open() {
     this.isOpen = true;
     this.imageDataUrl = null;
-    this.accent = '#ffb85c';
+    this.accent = '#d9a066';
     this.rootEl.classList.add('open');
     this.rootEl.setAttribute('aria-hidden', 'false');
     this.render();
@@ -124,9 +125,9 @@ export class UploadModal {
         <button class="modal-close-btn" data-close-upload aria-label="Close uploader">✕</button>
 
         <header class="upload-header">
-          <div class="recipe-kicker">CUCINA // MY KITCHEN ARCHIVE</div>
-          <h2>Add a Dish You Cooked</h2>
-          <p>Upload a photo and recipe from your own cooking — it will be plated warm right on the counter inside the kitchen (saved locally in your browser).</p>
+          <div class="eyebrow">Your kitchen</div>
+          <h2>Add a dish</h2>
+          <p>A photo and the method. It goes on the counter inside, and stays saved in this browser.</p>
         </header>
 
         <form class="upload-form" id="dishUploadForm">
@@ -135,69 +136,69 @@ export class UploadModal {
               <div class="drop-zone" id="photoDropZone">
                 <input type="file" id="dishPhotoInput" accept="image/*" hidden />
                 <div class="drop-preview" id="dropPreview">
-                  <span class="drop-icon">📸</span>
-                  <strong>Drop dish photo here or click to browse</strong>
-                  <small>Auto-cropped to crisp 1:1 holo card · Optional (cyber art auto-generated if skipped)</small>
+                  <svg class="drop-icon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/></svg>
+                  <strong>Drop a photo, or click to browse</strong>
+                  <small>Cropped square. Optional.</small>
                 </div>
               </div>
 
               <div class="field-group">
-                <label>HOLO NEON ACCENT</label>
+                <label>Accent</label>
                 <div class="swatch-row">${swatches}</div>
               </div>
 
               <div class="two-col">
                 <div class="field-group">
-                  <label for="uPrepTime">PREP / COOK TIME</label>
+                  <label for="uPrepTime">Time</label>
                   <input id="uPrepTime" type="text" placeholder="e.g. 25 min" value="30 min" />
                 </div>
                 <div class="field-group">
-                  <label for="uHeat">HEAT LEVEL (1–5)</label>
+                  <label for="uHeat">Heat</label>
                   <input id="uHeat" type="range" min="1" max="5" value="3" />
-                  <span class="range-val" id="uHeatVal">🔥🔥🔥 (3/5)</span>
+                  <span class="range-val" id="uHeatVal">3 / 5</span>
                 </div>
               </div>
 
               <div class="field-group">
-                <label for="uNotes">CHEF'S SECRET NOTE</label>
-                <textarea id="uNotes" rows="3" placeholder="The key trick, spice swap, or midnight vibe behind this dish..."></textarea>
+                <label for="uNotes">Chef's note</label>
+                <textarea id="uNotes" rows="3" placeholder="The one thing that makes it work."></textarea>
               </div>
             </div>
 
             <div class="upload-right">
               <div class="field-group">
-                <label for="uName">DISH NAME *</label>
+                <label for="uName">Name</label>
                 <input id="uName" type="text" required placeholder="e.g. Smoked Suya Chili Noodles" />
               </div>
 
               <div class="two-col">
                 <div class="field-group">
-                  <label for="uVibe">VIBE / SUBTITLE</label>
-                  <input id="uVibe" type="text" placeholder="e.g. Late-Night Rooftop Heat" />
+                  <label for="uVibe">Subtitle</label>
+                  <input id="uVibe" type="text" placeholder="e.g. Charred onion, lime" />
                 </div>
                 <div class="field-group">
-                  <label for="uTags">TAGS (comma separated)</label>
+                  <label for="uTags">Tags</label>
                   <input id="uTags" type="text" placeholder="Suya, Noodles, Crispy" />
                 </div>
               </div>
 
               <div class="field-group">
-                <label for="uIngredients">INGREDIENTS (one per line) *</label>
+                <label for="uIngredients">Ingredients <em>one per line</em></label>
                 <textarea id="uIngredients" rows="4" required placeholder="1 lb wide rice noodles&#10;2 tbsp suya spice blend&#10;3 cloves charred garlic&#10;Fresh scallions & lime"></textarea>
               </div>
 
               <div class="field-group">
-                <label for="uSteps">COOKING STEPS (one step per line · optional [5m] timer tag) *</label>
+                <label for="uSteps">Method <em>one step per line; add [5m] for a timer</em></label>
                 <textarea id="uSteps" rows="5" required placeholder="Sear aromatics in a smoking wok with chili oil [2m]&#10;Toss noodles with suya glaze on blazing heat [3m]&#10;Plate hot with crushed peanuts & fresh lime"></textarea>
               </div>
             </div>
           </div>
 
           <div class="upload-footer">
-            <button type="button" class="cyber-btn" id="fillDemoDishBtn">Fill Example</button>
+            <button type="button" class="btn" id="fillDemoDishBtn">Fill example</button>
             <div class="upload-footer-right">
-              <button type="button" class="cyber-btn" data-close-upload>Cancel</button>
-              <button type="submit" class="cyber-btn primary">✨ Plate in Kitchen</button>
+              <button type="button" class="btn" data-close-upload>Cancel</button>
+              <button type="submit" class="btn primary">Save to kitchen</button>
             </div>
           </div>
         </form>
@@ -232,7 +233,7 @@ export class UploadModal {
     const heatVal = this.rootEl.querySelector('#uHeatVal');
     heatInput.addEventListener('input', () => {
       const v = Number(heatInput.value);
-      heatVal.textContent = `${'🔥'.repeat(v)} (${v}/5)`;
+      heatVal.textContent = `${v} / 5`;
     });
 
     // Photo dropzone + file picker
@@ -244,7 +245,7 @@ export class UploadModal {
       if (!file || !file.type.startsWith('image/')) return;
       try {
         this.imageDataUrl = await compressImageToDataUrl(file, 640);
-        preview.innerHTML = `<img src="${this.imageDataUrl}" alt="Dish preview" /><span class="change-photo-pill">CHANGE PHOTO</span>`;
+        preview.innerHTML = `<img src="${this.imageDataUrl}" alt="Dish preview" /><span class="change-photo-pill">Change</span>`;
         dropZone.classList.add('has-image');
       } catch (err) {
         alert('Could not process that image. Please try another JPG/PNG.');
@@ -268,11 +269,11 @@ export class UploadModal {
     this.rootEl.querySelector('#fillDemoDishBtn').addEventListener('click', () => {
       soundFX.playClick();
       this.rootEl.querySelector('#uName').value = 'Midnight Suya Chili Noodles';
-      this.rootEl.querySelector('#uVibe').value = 'Lagos-to-Neo-Tokyo Wok Fire';
+      this.rootEl.querySelector('#uVibe').value = 'Yaji, chili crisp, roasted peanut';
       this.rootEl.querySelector('#uTags').value = 'Suya, Wok Noodles, Spicy, Street Food';
       this.rootEl.querySelector('#uPrepTime').value = '20 min';
       heatInput.value = '4';
-      heatVal.textContent = '🔥🔥🔥🔥 (4/5)';
+      heatVal.textContent = '4 / 5';
       this.rootEl.querySelector('#uNotes').value =
         'Toast the suya peanut-ginger spice in hot oil for just 15 seconds so the aroma explodes without scorching.';
       this.rootEl.querySelector('#uIngredients').value = [
@@ -286,7 +287,7 @@ export class UploadModal {
         'Boil noodles until bouncy, drain, and toss with a drop of sesame oil [4m]',
         'Sear beef or mushrooms in a smoking wok with charred red onion petals [3m]',
         'Bloom suya spice, chili crisp, dark soy, and honey, then wok-toss noodles on blazing heat [2m]',
-        'Plate high under neon lights with crushed peanuts and lime'
+        'Finish with crushed peanuts and lime'
       ].join('\n');
     });
 
@@ -296,7 +297,7 @@ export class UploadModal {
       const name = this.rootEl.querySelector('#uName').value.trim();
       if (!name) return;
 
-      const vibe = this.rootEl.querySelector('#uVibe').value.trim() || 'Homemade Sky-Kitchen Drop';
+      const vibe = this.rootEl.querySelector('#uVibe').value.trim() || '';
       const prepTime = this.rootEl.querySelector('#uPrepTime').value.trim() || '30 min';
       const heatLevel = Number(heatInput.value) || 3;
       const chefNote = this.rootEl.querySelector('#uNotes').value.trim();
@@ -319,7 +320,7 @@ export class UploadModal {
         .map((s) => s.trim())
         .filter(Boolean);
 
-      const heatLabels = ['Finish & Glow', 'Low Simmer', 'Steady Sizzle', 'High Sear', 'Wok Hei Inferno'];
+      const heatLabels = ['Off heat', 'Low', 'Medium', 'High', 'Full flame'];
       const steps = rawSteps.map((line, i) => {
         // Parse optional [Xm] or [Xs] timer shorthand inside step line
         let timerSeconds = 0;
@@ -331,7 +332,7 @@ export class UploadModal {
 
         const stepHeat = i === rawSteps.length - 1 ? 1 : Math.min(5, Math.max(2, heatLevel));
         return {
-          title: `Phase 0${i + 1}`,
+          title: cleanInstruction.split(/[,.;]/)[0].slice(0, 48),
           instruction: cleanInstruction,
           heat: stepHeat,
           heatLabel: heatLabels[stepHeat - 1],
@@ -340,7 +341,7 @@ export class UploadModal {
         };
       });
 
-      const image = this.imageDataUrl || generateCyberDishArt(name, this.accent);
+      const image = this.imageDataUrl || generatePlaceholderArt(name, this.accent);
 
       const newDish = {
         name,
@@ -351,7 +352,7 @@ export class UploadModal {
         prepTime,
         servings: 2,
         heatLevel,
-        tags: tags.length ? tags : ['User Drop', 'Astro Wok'],
+        tags: tags.length ? tags : ['Home cooking'],
         flavorProfile: {
           heat: Math.min(100, heatLevel * 20),
           umami: 88,

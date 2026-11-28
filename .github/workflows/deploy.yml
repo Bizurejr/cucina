@@ -1,4 +1,4 @@
-name: Deploy Astro Wok to GitHub Pages
+name: Deploy Cucina to GitHub Pages
 
 on:
   push:

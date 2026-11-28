@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 /**
- * Cucina // Astro Wok — A Lone Glowing Kitchen in the Middle of Nowhere
+ * Cucina — A Lone Glowing Kitchen in the Middle of Nowhere
  *
  * Built around a pure atmospheric premise:
  * - Vast, quiet, dark rolling terrain stretching out under an infinite sky of real stars
@@ -157,34 +157,33 @@ export class KitchenWorld {
 
   _createSignTexture() {
     const c = document.createElement('canvas');
-    c.width = 768;
-    c.height = 160;
+    c.width = 1024;
+    c.height = 214;
     const ctx = c.getContext('2d');
 
-    ctx.fillStyle = '#140f0c';
-    ctx.fillRect(0, 0, 768, 160);
+    ctx.fillStyle = '#100c0a';
+    ctx.fillRect(0, 0, c.width, c.height);
 
-    // Subtle warm brass hairline border
-    ctx.strokeStyle = 'rgba(255, 196, 118, 0.72)';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(10, 10, 748, 140);
+    ctx.strokeStyle = 'rgba(217, 160, 102, 0.35)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(14, 14, c.width - 28, c.height - 28);
 
-    // Warm golden bistro glow lettering
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '700 66px "Chakra Petch", Georgia, serif';
-    ctx.shadowColor = '#ff9d3b';
-    ctx.shadowBlur = 22;
-    ctx.fillStyle = '#ffe2b0';
-    ctx.fillText('CUCINA  ·  ASTRO WOK', 384, 68);
+    ctx.shadowColor = 'rgba(255, 170, 90, 0.55)';
+    ctx.shadowBlur = 14;
+    ctx.fillStyle = '#f3dcb8';
+    ctx.font = 'italic 400 104px "Instrument Serif", Georgia, serif';
+    ctx.fillText('Cucina', c.width / 2, 92);
 
-    ctx.shadowBlur = 8;
-    ctx.font = '600 22px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#e2b784';
-    ctx.fillText('星 鍋   //   OPEN UNDER THE STARS', 384, 120);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(217, 160, 102, 0.8)';
+    ctx.font = '500 20px "Inter", sans-serif';
+    ctx.fillText('K I T C H E N   ·   O P E N   L A T E', c.width / 2, 166);
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
     return tex;
   }
 
@@ -472,10 +471,10 @@ export class KitchenWorld {
     // 7. Subtle Warm Illuminated Timber Bistro Sign under the Front Eave
     const signTex = this._createSignTexture();
     const signBoard = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.6, 0.75),
+      new THREE.PlaneGeometry(2.6, 0.54),
       new THREE.MeshBasicMaterial({ map: signTex })
     );
-    signBoard.position.set(1.45, 3.68, 3.36);
+    signBoard.position.set(1.45, 3.62, 3.36);
     this.root.add(signBoard);
 
     // 8. One Warm Glowing Paper Lantern beside the Open Doorway
@@ -486,8 +485,8 @@ export class KitchenWorld {
     this.doorLantern.add(cord);
 
     const lanternBody = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.18, 0.26, 8, 16),
-      new THREE.MeshBasicMaterial({ color: 0xffbe6b })
+      new THREE.CylinderGeometry(0.1, 0.1, 0.34, 24),
+      new THREE.MeshBasicMaterial({ color: 0xe9b277 })
     );
     lanternBody.position.y = -0.58;
     this.doorLantern.add(lanternBody);
@@ -689,7 +688,7 @@ export class KitchenWorld {
     // Subtle warm golden tint so the anime chef blends naturally into the warm kitchen light!
     const chefMat = new THREE.MeshBasicMaterial({
       map: chefTex,
-      color: 0xffe9cf,
+      color: 0x0d0907,
       transparent: true,
       alphaTest: 0.08,
       side: THREE.DoubleSide
@@ -848,7 +847,8 @@ export class KitchenWorld {
     group.position.copy(pos);
     group.rotation.y = rotY;
 
-    const accent = new THREE.Color(dish.accent || '#ffb85c');
+    const lift = new THREE.Group();
+    group.add(lift);
 
     // Warm oiled wooden serving tray beneath the stoneware plate
     const tray = new THREE.Mesh(
@@ -862,16 +862,16 @@ export class KitchenWorld {
     const plateMat = new THREE.MeshStandardMaterial({ color: 0x161820, roughness: 0.35, metalness: 0.2 });
     const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.21, 0.045, 28), plateMat);
     plate.position.set(-0.04, 0.045, 0.06);
-    group.add(plate);
+    lift.add(plate);
 
     // Subtle warm golden hover halo ring around the plate rim
     const glowRing = new THREE.Mesh(
-      new THREE.TorusGeometry(0.285, 0.01, 8, 32),
-      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.45 })
+      new THREE.TorusGeometry(0.29, 0.004, 6, 48),
+      new THREE.MeshBasicMaterial({ color: 0xf0c890, transparent: true, opacity: 0 })
     );
     glowRing.rotation.x = Math.PI / 2;
     glowRing.position.set(-0.04, 0.068, 0.06);
-    group.add(glowRing);
+    lift.add(glowRing);
 
     // Dish artwork textured directly onto the plated circular dish top!
     const dishTex = this.textureLoader.load(dish.image, (t) => {
@@ -884,7 +884,7 @@ export class KitchenWorld {
     );
     foodDisc.rotation.x = -Math.PI / 2;
     foodDisc.position.set(-0.04, 0.072, 0.06);
-    group.add(foodDisc);
+    lift.add(foodDisc);
 
     // Pair of slender chopsticks resting beside the plate
     const chopMat = new THREE.MeshStandardMaterial({ color: 0x201510, roughness: 0.4 });
@@ -894,38 +894,6 @@ export class KitchenWorld {
       stick.position.set(cx, 0.032, 0.05);
       group.add(stick);
     });
-
-    // Angled tabletop photo easel behind the plate so the dish is vividly visible at eye-level!
-    const easelGroup = new THREE.Group();
-    easelGroup.position.set(0.0, 0.36, -0.22);
-    easelGroup.rotation.x = -0.14;
-    group.add(easelGroup);
-
-    const frame = new THREE.Mesh(
-      new THREE.BoxGeometry(0.62, 0.62, 0.03),
-      new THREE.MeshStandardMaterial({
-        color: 0x1b1512,
-        emissive: accent,
-        emissiveIntensity: 0.25,
-        roughness: 0.4
-      })
-    );
-    easelGroup.add(frame);
-
-    const artPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.56, 0.56),
-      new THREE.MeshBasicMaterial({ map: dishTex })
-    );
-    artPlane.position.z = 0.018;
-    easelGroup.add(artPlane);
-
-    const artBack = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.56, 0.56),
-      new THREE.MeshBasicMaterial({ map: dishTex })
-    );
-    artBack.position.z = -0.018;
-    artBack.rotation.y = Math.PI;
-    easelGroup.add(artBack);
 
     // Delicate rising hot steam wisps directly above this dish!
     const steamCount = 6;
@@ -940,11 +908,11 @@ export class KitchenWorld {
     const steamPoints = new THREE.Points(
       sGeo,
       new THREE.PointsMaterial({
-        size: 0.22,
+        size: 0.16,
         map: this.softSpriteTex,
         color: 0xfff1dc,
         transparent: true,
-        opacity: 0.24,
+        opacity: 0.07,
         depthWrite: false
       })
     );
@@ -952,19 +920,18 @@ export class KitchenWorld {
 
     // Generous invisible raycast hit box for effortless clicking
     const hitMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.84, 0.86, 0.72),
+      new THREE.BoxGeometry(0.8, 0.36, 0.68),
       new THREE.MeshBasicMaterial({ visible: false })
     );
-    hitMesh.position.y = 0.38;
+    hitMesh.position.y = 0.16;
     hitMesh.userData = { type: 'dish', dishId: dish.id };
     group.add(hitMesh);
 
     return {
       dish,
       group,
-      easelGroup,
-      frame,
       glowRing,
+      lift,
       steamPoints,
       steamMeta: sMeta,
       hitMesh,
@@ -1049,10 +1016,8 @@ export class KitchenWorld {
       const isHovered = hoveredDishId === st.dish.id;
       st.hoverAmt += ((isHovered ? 1 : 0) - st.hoverAmt) * Math.min(1, delta * 9);
 
-      st.easelGroup.position.y = 0.36 + st.hoverAmt * 0.08;
-      st.easelGroup.scale.setScalar(1 + st.hoverAmt * 0.09);
-      st.frame.material.emissiveIntensity = 0.22 + st.hoverAmt * 0.85;
-      st.glowRing.material.opacity = 0.35 + st.hoverAmt * 0.65;
+      st.glowRing.material.opacity = st.hoverAmt * 0.7;
+      st.lift.position.y = st.hoverAmt * 0.025;
 
       const sAttr = st.steamPoints.geometry.getAttribute('position');
       for (let k = 0; k < st.steamMeta.length; k++) {

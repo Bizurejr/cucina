@@ -112,38 +112,31 @@ export class RecipeModal {
   render() {
     if (!this.dish) return;
     const d = this.dish;
-    const accent = d.accent || '#00f0ff';
-    const steps = d.steps?.length ? d.steps : [{ title: 'Cook with Soul', instruction: d.chefNote || 'Cook to perfection.', heat: 3, heatLabel: 'Medium', timerSeconds: 0 }];
+    const steps = d.steps?.length
+      ? d.steps
+      : [{ title: 'Method', instruction: d.chefNote || 'Cook, taste, adjust.', heat: 3, heatLabel: 'Medium', timerSeconds: 0 }];
     const step = steps[Math.min(this.stepIndex, steps.length - 1)];
-    const fp = d.flavorProfile || { heat: (d.heatLevel || 3) * 20, umami: 85, crunch: 70, soul: 95 };
-
-    const flames = Array.from({ length: 5 }, (_, i) =>
-      `<span class="flame-pip ${i < (d.heatLevel || 3) ? 'lit' : ''}">🔥</span>`
-    ).join('');
-
-    const stepHeatBars = Array.from({ length: 5 }, (_, i) =>
-      `<span class="heat-seg ${i < (step.heat || 3) ? 'hot' : ''}"></span>`
-    ).join('');
+    const total = String(steps.length).padStart(2, '0');
+    const heatDots = (n) =>
+      Array.from({ length: 5 }, (_, i) => `<i class="heat-dot ${i < n ? 'on' : ''}"></i>`).join('');
 
     const stepPills = steps
       .map(
         (_, i) => `
-          <button class="step-pill ${i === this.stepIndex ? 'active' : ''} ${this.completedSteps.has(i) ? 'done' : ''}" data-goto-step="${i}">
-            <span>0${i + 1}</span>
+          <button class="step-pill ${i === this.stepIndex ? 'active' : ''} ${this.completedSteps.has(i) ? 'done' : ''}" data-goto-step="${i}" aria-label="Step ${i + 1}">
+            ${String(i + 1).padStart(2, '0')}
           </button>`
       )
       .join('');
 
-    const tagsHtml = (d.tags || [])
-      .map((t) => `<span class="cyber-tag">${escapeHtml(t)}</span>`)
-      .join('');
+    const tagsLine = (d.tags || []).map(escapeHtml).join('<span class="sep">·</span>');
 
     const ingredientsHtml = (d.ingredients || [])
       .map((ing, i) => {
         const checked = this.checkedIngredients.has(i);
         return `
           <label class="ing-item ${checked ? 'checked' : ''}" data-toggle-ing="${i}">
-            <span class="ing-box">${checked ? '✓' : ''}</span>
+            <span class="ing-box">${checked ? '<svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>' : ''}</span>
             <span class="ing-text">${escapeHtml(ing)}</span>
           </label>`;
       })
@@ -151,131 +144,113 @@ export class RecipeModal {
 
     this.rootEl.innerHTML = `
       <div class="modal-backdrop" data-close-modal></div>
-      <div class="recipe-shell" style="--dish-accent: ${escapeHtml(accent)}">
-        <button class="modal-close-btn" data-close-modal aria-label="Close recipe">✕</button>
+      <div class="recipe-shell" role="dialog" aria-modal="true" aria-label="${escapeHtml(d.name)}">
+        <button class="modal-close-btn" data-close-modal aria-label="Close recipe">
+          <svg viewBox="0 0 14 14" width="12" height="12"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.4"/></svg>
+        </button>
 
         <aside class="recipe-visual-col">
-          <div class="dish-art-frame">
+          <figure class="dish-art-frame">
             <img src="${escapeHtml(d.image)}" alt="${escapeHtml(d.name)}" />
-            <div class="dish-art-scanline"></div>
-            <span class="dish-vibe-chip">${escapeHtml(d.vibe || 'Sky-Kitchen Special')}</span>
-          </div>
+          </figure>
+          ${d.credit ? `<figcaption class="photo-credit">${escapeHtml(d.credit)}</figcaption>` : ''}
 
-          <div class="dish-meta-strip">
-            <div><span class="meta-k">PREP / COOK</span><strong>${escapeHtml(d.prepTime || '30 min')}</strong></div>
-            <div><span class="meta-k">SERVES</span><strong>${escapeHtml(d.servings || 2)}</strong></div>
-            <div><span class="meta-k">HEAT</span><div class="flame-row">${flames}</div></div>
-          </div>
-
-          <div class="flavor-telemetry">
-            <div class="telemetry-title">FLAVOR TELEMETRY</div>
-            ${['heat', 'umami', 'crunch', 'soul']
-              .map(
-                (k) => `
-                <div class="tele-row">
-                  <span>${k.toUpperCase()}</span>
-                  <div class="tele-bar"><div class="tele-fill" style="width:${Math.min(100, fp[k] ?? 80)}%"></div></div>
-                  <span class="tele-num">${fp[k] ?? 80}</span>
-                </div>`
-              )
-              .join('')}
-          </div>
+          <dl class="dish-meta-strip">
+            <div><dt>Time</dt><dd>${escapeHtml(d.prepTime || '30 min')}</dd></div>
+            <div><dt>Serves</dt><dd>${escapeHtml(d.servings || 2)}</dd></div>
+            <div><dt>Heat</dt><dd class="heat-dots">${heatDots(d.heatLevel || 3)}</dd></div>
+          </dl>
 
           ${
             d.chefNote
-              ? `<div class="chef-secret-box">
-                  <span class="secret-badge">CHEF'S WOK NOTE</span>
+              ? `<blockquote class="chef-note">
+                  <span class="eyebrow">From the chef</span>
                   <p>${escapeHtml(d.chefNote)}</p>
-                </div>`
+                </blockquote>`
               : ''
           }
         </aside>
 
         <section class="recipe-main-col">
           <header class="recipe-header">
-            <div class="recipe-kicker">CUCINA // ${d.isStarter ? 'HOUSE DISH' : 'MY COOKED DISH'}</div>
+            <div class="eyebrow">${d.isStarter ? 'House recipe' : 'From your kitchen'}</div>
             <h2>${escapeHtml(d.name)}</h2>
-            <p class="recipe-sub">${escapeHtml(d.subtitle || '')}</p>
-            <div class="tag-row">${tagsHtml}</div>
+            ${d.subtitle ? `<p class="recipe-sub">${escapeHtml(d.subtitle)}</p>` : ''}
+            ${tagsLine ? `<div class="tag-line">${tagsLine}</div>` : ''}
           </header>
 
-          <div class="recipe-tabs">
-            <button class="tab-btn ${this.mode === 'steps' ? 'active' : ''}" data-tab="steps">
-              🔥 Cook Steps <span class="tab-count">${steps.length}</span>
+          <nav class="recipe-tabs" role="tablist">
+            <button class="tab-btn ${this.mode === 'steps' ? 'active' : ''}" data-tab="steps" role="tab">
+              Method <span class="tab-count">${steps.length}</span>
             </button>
-            <button class="tab-btn ${this.mode === 'ingredients' ? 'active' : ''}" data-tab="ingredients">
-              🥢 Ingredients <span class="tab-count">${this.checkedIngredients.size}/${(d.ingredients || []).length}</span>
+            <button class="tab-btn ${this.mode === 'ingredients' ? 'active' : ''}" data-tab="ingredients" role="tab">
+              Ingredients <span class="tab-count">${this.checkedIngredients.size}/${(d.ingredients || []).length}</span>
             </button>
             <button class="tab-btn danger-tab" data-delete-dish="${escapeHtml(d.id)}">Remove</button>
-          </div>
+          </nav>
 
           ${
             this.mode === 'ingredients'
               ? `
               <div class="ingredients-panel">
-                <div class="panel-hint">Tap items to check off your prep station before firing up the wok.</div>
-                <div class="ing-list">${ingredientsHtml || '<p class="muted">No ingredients listed.</p>'}</div>
-                <div class="step-footer-actions">
-                  <button class="cyber-btn primary" data-tab="steps">FIRE UP COOK MODE →</button>
+                <p class="panel-hint">Check items off as you set up your station.</p>
+                <div class="ing-list">${ingredientsHtml || '<p class="panel-hint">No ingredients listed.</p>'}</div>
+                <div class="step-footer-actions end">
+                  <button class="btn primary" data-tab="steps">Begin method</button>
                 </div>
               </div>`
               : this.plated
               ? `
               <div class="plated-banner">
-                <div class="plated-glow">✨ ORDER UP · PLATED WARM ✨</div>
-                <h3>${escapeHtml(d.name)} is ready on the kitchen counter.</h3>
-                <p>Grab a seat by the warm glow, or step outside and watch the stars.</p>
+                <div class="eyebrow">Service</div>
+                <h3>${escapeHtml(d.name)} is ready.</h3>
+                <p>Plate it, sit down, and take it outside if the sky is clear.</p>
                 <div class="plated-actions">
-                  <button class="cyber-btn" data-restart-steps>Cook Again</button>
-                  <button class="cyber-btn primary" data-close-modal>Back to Kitchen</button>
+                  <button class="btn" data-restart-steps>Start over</button>
+                  <button class="btn primary" data-close-modal>Back to the kitchen</button>
                 </div>
               </div>`
               : `
               <div class="cook-stage">
                 <div class="step-rail">${stepPills}</div>
 
-                <div class="step-card">
+                <article class="step-card">
                   <div class="step-card-top">
-                    <span class="step-num-badge">STEP 0${this.stepIndex + 1} / 0${steps.length}</span>
-                    <div class="heat-meter">
+                    <span class="step-num">Step ${String(this.stepIndex + 1).padStart(2, '0')} <span>/ ${total}</span></span>
+                    <span class="heat-meter">
                       <span class="heat-label">${escapeHtml(step.heatLabel || `Heat ${step.heat || 3}/5`)}</span>
-                      <div class="heat-bars">${stepHeatBars}</div>
-                    </div>
+                      <span class="heat-dots">${heatDots(step.heat || 3)}</span>
+                    </span>
                   </div>
 
                   <h3 class="step-title">${escapeHtml(step.title)}</h3>
-                  ${step.vibe ? `<div class="step-vibe-line">VIBE: ${escapeHtml(step.vibe)}</div>` : ''}
                   <p class="step-instruction">${escapeHtml(step.instruction)}</p>
 
-                  ${
-                    step.tip
-                      ? `<div class="step-tip"><strong>PRO TIP:</strong> ${escapeHtml(step.tip)}</div>`
-                      : ''
-                  }
+                  ${step.tip ? `<p class="step-tip"><span>Note</span>${escapeHtml(step.tip)}</p>` : ''}
 
                   ${
                     step.timerSeconds > 0
                       ? `
                       <div class="step-timer-box ${this.timerRunning ? 'running' : ''} ${this.timerRemaining === 0 ? 'done' : ''}">
                         <div class="timer-left">
-                          <span class="timer-label">${this.timerRemaining === 0 ? '🔔 TIMER COMPLETE!' : 'STEP TIMER'}</span>
+                          <span class="timer-label">${this.timerRemaining === 0 ? 'Time' : 'Timer'}</span>
                           <span class="timer-clock" data-timer-clock>${formatClock(this.timerRemaining)}</span>
                         </div>
                         <div class="timer-btns">
-                          <button class="cyber-btn small primary" data-toggle-timer>
-                            ${this.timerRunning ? 'PAUSE' : this.timerRemaining === 0 ? 'DONE' : 'START'}
+                          <button class="btn small primary" data-toggle-timer>
+                            ${this.timerRunning ? 'Pause' : this.timerRemaining === 0 ? 'Done' : 'Start'}
                           </button>
-                          <button class="cyber-btn small" data-reset-timer>RESET</button>
+                          <button class="btn small" data-reset-timer>Reset</button>
                         </div>
                       </div>`
                       : ''
                   }
-                </div>
+                </article>
 
                 <div class="step-footer-actions">
-                  <button class="cyber-btn" data-prev-step ${this.stepIndex === 0 ? 'disabled' : ''}>← PREV</button>
-                  <button class="cyber-btn primary" data-next-step>
-                    ${this.stepIndex === steps.length - 1 ? '🔥 PLATE THIS DISH' : 'NEXT STEP →'}
+                  <button class="btn" data-prev-step ${this.stepIndex === 0 ? 'disabled' : ''}>Previous</button>
+                  <button class="btn primary" data-next-step>
+                    ${this.stepIndex === steps.length - 1 ? 'Finish' : 'Next step'}
                   </button>
                 </div>
               </div>`
@@ -371,7 +346,7 @@ export class RecipeModal {
     const delBtn = this.rootEl.querySelector('[data-delete-dish]');
     delBtn?.addEventListener('click', () => {
       const id = delBtn.dataset.deleteDish;
-      if (confirm(`Remove "${this.dish.name}" from your Sky-Kitchen?`)) {
+      if (confirm(`Remove "${this.dish.name}" from your kitchen?`)) {
         soundFX.playClick();
         this.onDeleteDish?.(id);
         this.close();
